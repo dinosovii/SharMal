@@ -8,6 +8,9 @@ import { errorHandler } from "./middlewares/error.middleware";
 
 const app = express();
 
+// On Vercel the client address arrives through a proxy; the sign-in limit needs the real one.
+if (process.env.VERCEL) app.set("trust proxy", 1);
+
 app.use(
   cors({
     origin:

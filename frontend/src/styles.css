@@ -267,3 +267,9 @@ legend { padding: 0; margin-bottom: 12px; }
   .page:not(.has-nav) .empty .btn { width: auto; min-width: 240px; }
   .page .gallery { max-width: 720px; }
 }
+
+/* Customer reached the agent */
+@keyframes pop { from { opacity: 0; transform: scale(.5); } 70% { transform: scale(1.1); } }
+.success { border-color: #146344; }
+.success-icon { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: #dff5e9; animation: pop .5s ease .15s backwards; }
+.phone { font-size: 24px; line-height: 30px; font-weight: 700; color: var(--brand); }

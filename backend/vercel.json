@@ -1,0 +1,5 @@
+{
+  "framework": "express",
+  "installCommand": "npm install --include=dev",
+  "buildCommand": "npm run deploy:db"
+}

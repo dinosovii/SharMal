@@ -93,6 +93,15 @@ async function main() {
     }
   }
 
+  // Placeholder number on some demo listings, so both contact screens can be tried.
+  await prisma.listing.updateMany({
+    where: {
+      isSample: true,
+      title: { in: ["[DEMO] Student Room", "[DEMO] Two Bedroom Apartment", "[DEMO] Small Apartment"] },
+    },
+    data: { contactPhone: "09 000 000 000", contactConsent: true },
+  });
+
   console.log("Five demo listings seeded.");
 }
 
