@@ -1,0 +1,140 @@
+import type { CSSProperties, ReactNode } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useData, type Listing } from "./api";
+import { useLang } from "./i18n";
+
+// Icons and artwork exported from the Figma file live in public/figma.
+export const Icon = ({ name, size = 24 }: { name: string; size?: number }) => (
+  <img className="icon" src={`/figma/${name}.svg`} alt="" style={{ width: size, height: size }} />
+);
+
+export const Logo = ({ big }: { big?: boolean }) => (
+  <span className={big ? "logo logo-big" : "logo"}><img src="/figma/logo.png" alt="Shar Mal" /></span>
+);
+
+const tabs = [
+  { to: "/", label: "Home", icon: "nav-home" },
+  { to: "/explore", label: "Explore", icon: "nav-explore" },
+  { to: "/townships", label: "Townships", icon: "nav-townships" },
+  { to: "/profile", label: "Profile", icon: "nav-profile" },
+];
+
+export function Screen({ title, back, nav = true, action, children }: {
+  title: string; back?: boolean; nav?: boolean; action?: ReactNode; children: ReactNode;
+}) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { t } = useLang();
+  const { offline } = useData();
+  // A page opened directly has no history to go back to.
+  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
+
+  return (
+    <div className={nav ? "screen page has-nav" : "screen page"}>
+      <header className="topbar">
+        {back ? (
+          <button className="back" onClick={goBack} aria-label="Back"><Icon name="back" /></button>
+        ) : (
+          <Link to="/" aria-label="Shar Mal home"><Logo /></Link>
+        )}
+        <h1>{t(title)}</h1>
+        <span className="topbar-end">{action}</span>
+      </header>
+      {offline && <p className="notice" role="status">Can’t reach the server. Showing sample listings.</p>}
+      <main>{children}</main>
+      {/* Bottom pill on phones (main screens only), top bar on desktop (every screen). */}
+      <nav className={nav ? "tabbar" : "tabbar desktop-only"} aria-label="Main">
+        <Link className="brand desktop-only" to="/" aria-label="Shar Mal home"><Logo /></Link>
+        {tabs.map(({ to, label, icon }) => {
+          const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+          return (
+            <NavLink key={to} className="tab" to={to} end={to === "/"} aria-label={t(label)}>
+              <Icon name={active ? `${icon}-on` : icon} /><span>{t(label)}</span>
+            </NavLink>
+          );
+        })}
+        <Link className="signin desktop-only" to="/signin">{t("Sign in")}</Link>
+      </nav>
+    </div>
+  );
+}
+
+const badges = {
+  AVAILABLE: { label: "Available", tone: "green", icon: "check" },
+  PENDING_CONFIRMATION: { label: "Pending Confirmation", tone: "amber", icon: "clock" },
+  RENTED: { label: "Rented", tone: "grey", icon: "clock-grey" },
+  LIMITED_LISTINGS: { label: "Limited Listings", tone: "amber", icon: "info-amber" },
+  COMING_SOON: { label: "Coming Soon", tone: "grey", icon: "clock-grey" },
+};
+
+export function Badge({ status }: { status: keyof typeof badges }) {
+  const { t } = useLang();
+  const { label, tone, icon } = badges[status];
+  return (
+    <span className={`badge ${tone}`}><i><Icon name={icon} size={20} /></i>{t(label)}</span>
+  );
+}
+
+export const typeLabel = { ROOM: "Room", APARTMENT: "Apartment", HOUSE: "House" };
+export const money = (n: number) => `${n.toLocaleString("en-US")} MMK`;
+
+// Shows the Figma sample artwork until a listing has real photos.
+export function Picture({ src, alt = "", height, offset = -93 }: {
+  src?: string; alt?: string; height?: number; offset?: number;
+}) {
+  const style = { "--h": height ? `${height}px` : undefined, "--y": `${offset}px` } as CSSProperties;
+  return (
+    <div className="picture" style={style}>
+      {src
+        ? <img className="photo" src={src} alt={alt} loading="lazy" />
+        : <img className="art" src="/figma/building.svg" alt="No photo yet" />}
+    </div>
+  );
+}
+
+export function ListingCard({ listing, compact }: { listing: Listing; compact?: boolean }) {
+  const { t } = useLang();
+  return (
+    <Link to={`/listings/${listing.id}`} className="card listing">
+      <Picture src={listing.photos[0]?.url} alt={listing.title} height={compact ? 50 : 106} />
+      <div className="listing-head">
+        <h3>{listing.title}</h3>
+        <strong>{money(listing.monthlyRent)}</strong>
+      </div>
+      <p className="muted">{listing.township.name} · {t("per month")}</p>
+      <Badge status={listing.status} />
+    </Link>
+  );
+}
+
+export function Row({ to, href, icon, title, sub }: {
+  to?: string; href?: string; icon: string; title: string; sub?: string;
+}) {
+  const body = (
+    <>
+      <Icon name={icon} />
+      <span className="row-text">
+        <strong>{title}</strong>
+        {sub && <small>{sub}</small>}
+      </span>
+      {(to || href) && <Icon name="next" />}
+    </>
+  );
+  if (to) return <Link className="row" to={to}>{body}</Link>;
+  if (href) return <a className="row" href={href} target="_blank" rel="noreferrer">{body}</a>;
+  return <div className="row">{body}</div>;
+}
+
+export function Empty({ title, text, action, to, icon = "search" }: {
+  title: string; text: string; action: string; to: string; icon?: string;
+}) {
+  const { t } = useLang();
+  return (
+    <div className="card empty">
+      <span className="empty-icon"><Icon name={icon} /></span>
+      <h2>{t(title)}</h2>
+      <p className="muted">{text}</p>
+      <Link className="btn" to={to}>{t(action)}</Link>
+    </div>
+  );
+}

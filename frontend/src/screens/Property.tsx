@@ -1,0 +1,149 @@
+import { useState, type ReactNode } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useData, type Listing } from "../api";
+import { useLang } from "../i18n";
+import { Badge, Empty, Icon, Picture, Row, Screen, money, typeLabel } from "../ui";
+
+function WithListing({ title, children }: { title: string; children: (l: Listing) => ReactNode }) {
+  const { id } = useParams();
+  const { listings, loading } = useData();
+  const listing = listings.find((l) => l.id === Number(id));
+  return (
+    <Screen title={title} back nav={false}>
+      {listing ? children(listing)
+        : loading ? <p className="muted center" role="status">Loading…</p>
+        : <Empty title="Listing not found" text="It may have been removed." action="Explore housing" to="/explore" />}
+    </Screen>
+  );
+}
+
+const mapsLink = (l: Listing) =>
+  l.googleMapsUrl && /^https?:\/\//i.test(l.googleMapsUrl)
+    ? l.googleMapsUrl
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.township.name} Township, Yangon`)}`;
+
+export function Details() {
+  const { t } = useLang();
+  return (
+    <WithListing title="Property details">
+      {(l) => {
+        const facts: [string, string][] = [
+          ["Bedrooms", l.bedrooms != null ? String(l.bedrooms) : "Not provided"],
+          ["Deposit", l.deposit != null ? money(l.deposit) : "Not provided"],
+          ["Additional fees", l.additionalFees || "Not provided"],
+          ["Facilities", l.facilities.join(", ") || "Not provided"],
+          ["Rental conditions", l.rentalConditions || "Not provided"],
+        ];
+        return (
+          <div className="detail">
+            <Link to="photos" aria-label="View photos"><Picture src={l.photos[0]?.url} alt={l.title} height={206} /></Link>
+            <div className="stack">
+              <div className="card summary">
+                <h2 className="title">{l.title}</h2>
+                <p className="price">{money(l.monthlyRent)} / month</p>
+                <p className="muted">{l.township.name} · {t(typeLabel[l.propertyType])}</p>
+                <Badge status={l.status} />
+                <small className="muted">
+                  Last checked · {l.lastCheckedAt ? new Date(l.lastCheckedAt).toLocaleDateString("en-GB", { dateStyle: "medium" }) : "Not provided"}
+                </small>
+              </div>
+              {l.description && <p>{l.description}</p>}
+              <div className="card facts">
+                <h3>Facilities and rental conditions</h3>
+                {facts.every(([, v]) => v === "Not provided")
+                  ? <p className="muted">Bedrooms, amenities, and terms · Not provided</p>
+                  : <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+              </div>
+              <div className="card list tinted">
+                <Row to="map" icon="bus" title="Nearest bus stop" sub="View location and bus stop details" />
+              </div>
+              <Link className="btn" to="contact">{t("View contact details")}</Link>
+            </div>
+          </div>
+        );
+      }}
+    </WithListing>
+  );
+}
+
+export function Photos() {
+  const [index, setIndex] = useState(0);
+  return (
+    <WithListing title="Property photos">
+      {(l) => {
+        const count = l.photos.length;
+        if (!count) return <div className="stack"><Picture /><p className="muted center">No photos yet.</p></div>;
+        const move = (d: number) => setIndex((index + d + count) % count);
+        return (
+          <div className="stack gallery">
+            <Picture src={l.photos[index].url} alt={`${l.title}, photo ${index + 1}`} />
+            <div className="pager">
+              <button className="round" onClick={() => move(-1)} aria-label="Previous photo"><Icon name="back" /></button>
+              <span>{index + 1} / {count}</span>
+              <button className="round" onClick={() => move(1)} aria-label="Next photo"><Icon name="next" /></button>
+            </div>
+            <div className="thumbs">
+              {l.photos.map((p, i) => (
+                <button key={p.id} onClick={() => setIndex(i)} aria-label={`Photo ${i + 1}`} aria-current={i === index}>
+                  <Picture src={p.url} />
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      }}
+    </WithListing>
+  );
+}
+
+export function MapView() {
+  return (
+    <WithListing title="Map and bus stop">
+      {(l) => (
+        <div className="stack">
+          <div className="card">
+            <div className="map" role="img" aria-label="Illustrative map">
+              <img src="/figma/map.svg" alt="" />
+              <span className="marker marker-pin"><Icon name="pin" /></span>
+              <span className="marker marker-bus"><Icon name="bus" /></span>
+            </div>
+            <h3>{l.township.name} Township</h3>
+            <p className="muted">Nearest bus stop · Not provided</p>
+            <a className="btn outline" href={mapsLink(l)} target="_blank" rel="noreferrer">Open in maps</a>
+          </div>
+          <div className="card list">
+            <Row href={mapsLink(l)} icon="pin" title="Property location" sub={l.address || `${l.township.name} Township, Yangon`} />
+            <Row icon="bus" title="Nearest bus stop" sub="Not provided" />
+          </div>
+          <small className="muted">Illustrative map preview</small>
+        </div>
+      )}
+    </WithListing>
+  );
+}
+
+export function Contact() {
+  return (
+    <WithListing title="Rental contact">
+      {(l) => (
+        <div className="stack">
+          <div>
+            <h2 className="title">{l.title}</h2>
+            <p className="muted">{l.township.name} · {money(l.monthlyRent)} / month</p>
+            <Badge status={l.status} />
+          </div>
+          <div className="card empty">
+            <span className="empty-icon"><Icon name="phone" /></span>
+            <h2>{l.contactPhone ? l.contactPhone : "Contact details unavailable"}</h2>
+            <p className="muted">
+              {l.contactPhone ? "Mention Shar Mal when you call." : "This listing has no phone number or external contact link yet."}
+            </p>
+            {l.contactPhone
+              ? <a className="btn" href={`tel:${l.contactPhone.replace(/[^\d+]/g, "")}`}>Call now</a>
+              : <Link className="btn" to={`/listings/${l.id}`}>Back to rental</Link>}
+          </div>
+        </div>
+      )}
+    </WithListing>
+  );
+}
