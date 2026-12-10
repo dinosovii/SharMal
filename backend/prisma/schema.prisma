@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyType {
+  ROOM
+  APARTMENT
+  HOUSE
+}
+
+enum ListingStatus {
+  AVAILABLE
+  RENTED
+  PENDING_CONFIRMATION
+}
+
+enum InformationStatus {
+  REVIEWED
+  UNCONFIRMED
+}
+
+enum CoverageStatus {
+  AVAILABLE
+  LIMITED_LISTINGS
+  COMING_SOON
+}
+
+model Township {
+  id        Int            @id @default(autoincrement())
+  name      String         @unique
+  coverage  CoverageStatus @default(COMING_SOON)
+  listings  Listing[]
+}
+
+model Listing {
+  id                  Int               @id @default(autoincrement())
+  title               String
+  description         String?
+  townshipId          Int
+  township            Township          @relation(fields: [townshipId], references: [id])
+  ward                String
+  address             String?
+  propertyType        PropertyType
+  monthlyRent         Int
+  deposit             Int?
+  additionalFees      String?
+  bedrooms            Int?
+  facilities          String[]
+  rentalConditions    String?
+  contactPhone        String?
+  contactConsent      Boolean           @default(false)
+  googleMapsUrl       String?
+  status              ListingStatus     @default(PENDING_CONFIRMATION)
+  informationStatus   InformationStatus @default(UNCONFIRMED)
+  lastCheckedAt       DateTime?
+  isSample            Boolean           @default(false)
+  photos              Photo[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@index([townshipId, ward])
+  @@index([monthlyRent])
+  @@index([propertyType])
+}
+
+model Photo {
+  id          Int      @id @default(autoincrement())
+  url         String
+  publicId    String?
+  listingId   Int
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}

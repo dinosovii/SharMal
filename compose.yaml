@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: sharmal-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: sharmal
+      POSTGRES_PASSWORD: sharmal_local
+      POSTGRES_DB: sharmal_db
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - sharmal_data:/var/lib/postgresql/data
+
+volumes:
+  sharmal_data:
