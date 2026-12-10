@@ -126,6 +126,8 @@ export function MapView() {
   );
 }
 
+const dial = (phone: string) => phone.replace(/[^\d+]/g, "");
+
 export function Contact() {
   return (
     <WithListing title="Rental contact">
@@ -136,16 +138,26 @@ export function Contact() {
             <p className="muted">{l.township.name} · {money(l.monthlyRent)} / month</p>
             <Badge status={l.status} />
           </div>
-          <div className="card empty">
-            <span className="empty-icon"><Icon name="phone" /></span>
-            <h2>{l.contactPhone ? l.contactPhone : "Contact details unavailable"}</h2>
-            <p className="muted">
-              {l.contactPhone ? "Mention Shar Mal when you call." : "This listing has no phone number or external contact link yet."}
-            </p>
-            {l.contactPhone
-              ? <a className="btn" href={`tel:${l.contactPhone.replace(/[^\d+]/g, "")}`}>Call now</a>
-              : <Link className="btn" to={`/listings/${l.id}`}>Back to rental</Link>}
-          </div>
+          {l.contactPhone ? (
+            <div className="card empty success" role="status">
+              <span className="success-icon"><Icon name="check" size={36} /></span>
+              <h2>You’re connected</h2>
+              <p className="muted">Contact the landlord or agent for this rental.</p>
+              <p className="phone">{l.contactPhone}</p>
+              <a className="btn" href={`tel:${dial(l.contactPhone)}`}>Call now</a>
+              <a className="btn outline" href={`sms:${dial(l.contactPhone)}?body=${encodeURIComponent(`Hello, I’m interested in “${l.title}” on Shar Mal.`)}`}>
+                Send message
+              </a>
+              <Link to={`/listings/${l.id}`}>Back to rental</Link>
+            </div>
+          ) : (
+            <div className="card empty">
+              <span className="empty-icon"><Icon name="phone" /></span>
+              <h2>Contact details unavailable</h2>
+              <p className="muted">This listing has no phone number or external contact link yet.</p>
+              <Link className="btn" to={`/listings/${l.id}`}>Back to rental</Link>
+            </div>
+          )}
         </div>
       )}
     </WithListing>
