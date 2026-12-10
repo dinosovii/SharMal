@@ -191,14 +191,19 @@ legend { padding: 0; margin-bottom: 12px; }
   .page:has(.home-hero) .topbar { display: none; }
   main { gap: 20px; }
 
-  .home-hero { position: relative; justify-content: center; min-height: 380px; padding: 48px; padding-right: 48%; overflow: hidden; border-radius: 24px; }
-  .home-hero:has(small) h2 { max-width: none; font-size: 44px; line-height: 54px; }
+  .home-hero { position: relative; justify-content: center; min-height: 320px; padding: 32px 48px; padding-right: 46%; overflow: hidden; border-radius: 24px; }
+  .home-hero:has(small) h2 { max-width: none; font-size: 38px; line-height: 48px; }
   .home-hero p { font-size: 16px; line-height: 24px; }
   .hero .btn { width: auto; min-width: 220px; }
   .hero .split { max-width: 360px; }
-  .hero-art { position: absolute; right: 0; top: 0; width: 46%; height: 100%; object-fit: cover; }
+  /* Paired buttons share the row, so they stay inside narrow cards. */
+  .hero .split .btn { flex: 1; width: 100%; min-width: 0; }
+  /* Room art: sized to fill the banner's right side. The clip follows the walls and hides the ragged cut-out edge. */
+  .hero-art { position: absolute; right: 24px; top: 50%; width: min(46%, 390px); aspect-ratio: 1; transform: translateY(-51.5%);
+    clip-path: polygon(52% 13.8%, 93.1% 33%, 92.9% 70.1%, 49.7% 91.4%, 6.7% 70.9%, 6.7% 34.5%); }
 
   .field[role="search"] { max-width: 560px; }
+  .page:has(.home-hero) .field[role="search"] { max-width: none; }
   main > .split { display: flex; }
   main > .split .btn { width: 160px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
