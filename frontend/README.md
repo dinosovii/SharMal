@@ -19,5 +19,4 @@ to `.env` and edit `API_URL`. Run the backend with `PORT=5055` and
 
 ## Not working yet
 
-Sign in and sign up (the backend has no accounts). Burmese covers the main
-labels only.
+Google sign-in, password reset and photo upload. Burmese covers the main labels only.

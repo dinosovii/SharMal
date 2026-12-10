@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useData, type Listing } from "./api";
+import { useAuth } from "./auth";
 import { useLang } from "./i18n";
 
 // Icons and artwork exported from the Figma file live in public/figma.
@@ -26,6 +27,7 @@ export function Screen({ title, back, nav = true, action, children }: {
   const { pathname } = useLocation();
   const { t } = useLang();
   const { offline } = useData();
+  const { user } = useAuth();
   // A page opened directly has no history to go back to.
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
 
@@ -53,7 +55,9 @@ export function Screen({ title, back, nav = true, action, children }: {
             </NavLink>
           );
         })}
-        <Link className="signin desktop-only" to="/signin">{t("Sign in")}</Link>
+        <Link className="signin desktop-only" to={user ? "/profile" : "/signin"}>
+          {user ? user.name.split(" ")[0] : t("Sign in")}
+        </Link>
       </nav>
     </div>
   );

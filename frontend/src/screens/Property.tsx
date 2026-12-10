@@ -104,16 +104,20 @@ export function MapView() {
           <div className="card">
             <div className="map" role="img" aria-label="Illustrative map">
               <img src="/figma/map.svg" alt="" />
+              {/* Traced along the streets in map.svg, using the same 368×156 coordinates. */}
+              <svg className="route" viewBox="0 0 368 156" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M135 69.1C166.7 70.2 201.5 71.9 245.1 71.1L254 28" />
+              </svg>
               <span className="marker marker-pin"><Icon name="pin" /></span>
               <span className="marker marker-bus"><Icon name="bus" /></span>
             </div>
             <h3>{l.township.name} Township</h3>
-            <p className="muted">Nearest bus stop · Not provided</p>
+            <p className="muted">Nearest bus stop · {l.nearestBusStop || "Not provided"}</p>
             <a className="btn outline" href={mapsLink(l)} target="_blank" rel="noreferrer">Open in maps</a>
           </div>
           <div className="card list">
             <Row href={mapsLink(l)} icon="pin" title="Property location" sub={l.address || `${l.township.name} Township, Yangon`} />
-            <Row icon="bus" title="Nearest bus stop" sub="Not provided" />
+            <Row icon="bus" title="Nearest bus stop" sub={l.nearestBusStop || "Not provided"} />
           </div>
           <small className="muted">Illustrative map preview</small>
         </div>

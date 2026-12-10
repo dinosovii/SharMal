@@ -1,20 +1,26 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth";
 import { useLang } from "../i18n";
 import { Icon, Row, Screen } from "../ui";
 
 export function Profile() {
   const { t } = useLang();
+  const { user, signOut } = useAuth();
   return (
     <Screen title="Profile">
-      <section className="hero">
+      <section className="hero guest-hero">
         <Icon name="user" />
-        <h2>{t("Guest profile")}</h2>
-        <p className="muted">Sign in or create an account. You can keep browsing as a guest.</p>
-        <div className="split">
-          <Link className="btn" to="/signin">{t("Sign in")}</Link>
-          <Link className="btn outline" to="/signup">{t("Sign up")}</Link>
-        </div>
+        <h2>{user ? user.name : t("Guest profile")}</h2>
+        <p className="muted">{user ? user.email : "Sign in or create an account. You can keep browsing as a guest."}</p>
+        {user ? (
+          <button className="btn outline" onClick={signOut}>Sign out</button>
+        ) : (
+          <div className="split">
+            <Link className="btn" to="/signin">{t("Sign in")}</Link>
+            <Link className="btn outline" to="/signup">{t("Sign up")}</Link>
+          </div>
+        )}
       </section>
       <div className="card list"><Row to="/language" icon="document" title={t("Language")} sub="English / Burmese" /></div>
       <h2>About and support</h2>
@@ -30,7 +36,7 @@ export function Profile() {
 function TextPage({ title, lead, items }: { title: string; lead: string; items: [string, string][] }) {
   return (
     <Screen title={title} back>
-      <section className="hero"><h2>{lead}</h2></section>
+      <section className="hero text-hero"><h2>{lead}</h2></section>
       {items.map(([h, p]) => (
         <div className="card" key={h}><h3>{h}</h3><p className="muted">{p}</p></div>
       ))}
@@ -71,12 +77,25 @@ function Input({ label, icon, ...props }: { label: string; icon: string } & Reac
 
 function Auth({ signup }: { signup?: boolean }) {
   const [message, setMessage] = useState("");
-  const unavailable = "Accounts aren’t available yet. You can keep browsing as a guest.";
+  const [busy, setBusy] = useState(false);
+  const { signIn, signUp } = useAuth();
+  const navigate = useNavigate();
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setMessage(signup && data.get("password") !== data.get("confirm") ? "Passwords don’t match." : unavailable);
+    const text = (k: string) => String(data.get(k) ?? "");
+    if (signup && text("password") !== text("confirm")) return setMessage("Passwords don’t match.");
+    setBusy(true);
+    setMessage("");
+    try {
+      if (signup) await signUp(text("name"), text("email"), text("password"));
+      else await signIn(text("email"), text("password"), data.has("remember"));
+      navigate("/profile", { replace: true });
+    } catch (error) {
+      setMessage((error as Error).message);
+      setBusy(false);
+    }
   };
 
   return (
@@ -91,18 +110,18 @@ function Auth({ signup }: { signup?: boolean }) {
         <h2 className="center">{signup ? "Sign up with email" : "Sign in with email"}</h2>
         {signup && <Input label="Full name" icon="user" name="name" autoComplete="name" placeholder="Enter your name" />}
         <Input label="Email" icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
-        <Input label="Password" icon="lock" name="password" type="password" minLength={8}
+        <Input label="Password" icon="lock" name="password" type="password" minLength={signup ? 8 : undefined}
           autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "Create a password" : "Enter your password"} />
         {signup && <Input label="Confirm password" icon="lock" name="confirm" type="password" autoComplete="new-password" placeholder="Re-enter your password" />}
         {!signup && (
           <div className="options">
             <label><input type="checkbox" name="remember" /> Remember me</label>
-            <button type="button" onClick={() => setMessage(unavailable)}>Forgot password?</button>
+            <button type="button" onClick={() => setMessage("Password reset isn’t available yet.")}>Forgot password?</button>
           </div>
         )}
-        <button className="btn">{signup ? "Create account" : "Sign in"}</button>
+        <button className="btn" disabled={busy}>{busy ? "Please wait…" : signup ? "Create account" : "Sign in"}</button>
         <p className="or">or</p>
-        <button type="button" className="btn outline" onClick={() => setMessage(unavailable)}>Continue with Google</button>
+        <button type="button" className="btn outline" onClick={() => setMessage("Google sign-in isn’t available yet.")}>Continue with Google</button>
         {message && <p className="notice" role="alert">{message}</p>}
         <p className="center">
           <Link to={signup ? "/signin" : "/signup"} onClick={() => setMessage("")}>

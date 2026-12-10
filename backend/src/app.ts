@@ -3,6 +3,7 @@ import cors from "cors";
 import morgan from "morgan";
 
 import listingRoutes from "./routes/listing.routes";
+import authRoutes from "./routes/auth.routes";
 import { errorHandler } from "./middlewares/error.middleware";
 
 const app = express();
@@ -25,6 +26,7 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api", listingRoutes);
 
 app.use((req, res) => {

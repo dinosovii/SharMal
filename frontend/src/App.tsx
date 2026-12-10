@@ -17,7 +17,9 @@ export default function App() {
     return <Navigate to="/welcome" replace />;
   }
 
+  // The key replays the enter animation on every page change.
   return (
+    <div className="route-view" key={pathname}>
     <Routes>
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/language" element={<Language />} />
@@ -38,5 +40,6 @@ export default function App() {
       <Route path="/signup" element={<SignUp />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </div>
   );
 }

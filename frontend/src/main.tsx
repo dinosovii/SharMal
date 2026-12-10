@@ -4,15 +4,18 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { LangProvider } from "./i18n";
 import { DataProvider } from "./api";
+import { AuthProvider } from "./auth";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <LangProvider>
-        <DataProvider>
-          <App />
-        </DataProvider>
+        <AuthProvider>
+          <DataProvider>
+            <App />
+          </DataProvider>
+        </AuthProvider>
       </LangProvider>
     </BrowserRouter>
   </StrictMode>

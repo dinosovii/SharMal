@@ -1,0 +1,80 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+export interface User { id: number; name: string; email: string }
+
+const KEY = "sharmal.token";
+
+// "Remember me" keeps the session in localStorage; otherwise it ends with the tab.
+const token = {
+  get() {
+    try { return sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY); } catch { return null; }
+  },
+  set(value: string, remember: boolean) {
+    try { (remember ? localStorage : sessionStorage).setItem(KEY, value); } catch { /* ignore */ }
+  },
+  clear() {
+    try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch { /* ignore */ }
+  },
+};
+
+async function call(path: string, body?: object, method = body ? "POST" : "GET") {
+  const saved = token.get();
+  let res: Response;
+  try {
+    res = await fetch(`/api/auth/${path}`, {
+      method,
+      headers: {
+        ...(body && { "Content-Type": "application/json" }),
+        ...(saved && { Authorization: `Bearer ${saved}` }),
+      },
+      body: body && JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new Error("Can’t reach the server. Try again.");
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 400) throw new Error("Check your details and try again.");
+    throw Object.assign(new Error(json?.message ?? "Something went wrong. Try again."), { status: res.status });
+  }
+  return json.data;
+}
+
+interface Auth {
+  user: User | null;
+  signIn(email: string, password: string, remember: boolean): Promise<void>;
+  signUp(name: string, email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+}
+
+const AuthContext = createContext<Auth>(null!);
+export const useAuth = () => useContext(AuthContext);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (!token.get()) return;
+    call("me").then(setUser).catch((e) => { if (e.status === 401) token.clear(); });
+  }, []);
+
+  const start = (session: { token: string; user: User }, remember: boolean) => {
+    token.clear();
+    token.set(session.token, remember);
+    setUser(session.user);
+  };
+
+  const value: Auth = {
+    user,
+    async signIn(email, password, remember) { start(await call("login", { email, password }), remember); },
+    async signUp(name, email, password) { start(await call("register", { name, email, password }), true); },
+    async signOut() {
+      await call("logout", undefined, "POST").catch(() => {});
+      token.clear();
+      setUser(null);
+    },
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

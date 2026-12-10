@@ -9,19 +9,19 @@ const prisma = new PrismaClient();
 async function main() {
   const kamayut = await prisma.township.upsert({
     where: { name: "Kamayut" },
-    update: {},
+    update: { coverage: "AVAILABLE" },
     create: {
       name: "Kamayut",
-      coverage: "COMING_SOON",
+      coverage: "AVAILABLE",
     },
   });
 
   const hlaing = await prisma.township.upsert({
     where: { name: "Hlaing" },
-    update: {},
+    update: { coverage: "AVAILABLE" },
     create: {
       name: "Hlaing",
-      coverage: "COMING_SOON",
+      coverage: "AVAILABLE",
     },
   });
 

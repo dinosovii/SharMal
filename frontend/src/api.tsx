@@ -22,6 +22,7 @@ export interface Listing {
   rentalConditions?: string | null;
   contactPhone?: string | null;
   googleMapsUrl?: string | null;
+  nearestBusStop?: string | null;
   status: Status;
   lastCheckedAt?: string | null;
   photos: { id: number; url: string }[];
