@@ -1,0 +1,239 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useData, type Listing } from "../api";
+import { useLang } from "../i18n";
+import { Badge, Empty, Icon, ListingCard, Row, Screen, typeLabel } from "../ui";
+
+const coverageText = { AVAILABLE: "Available", LIMITED_LISTINGS: "Limited listings", COMING_SOON: "Coming soon" };
+
+function SearchBox({ value, onChange, onSubmit }: {
+  value: string; onChange: (v: string) => void; onSubmit?: () => void;
+}) {
+  const { t } = useLang();
+  return (
+    <form className="field" role="search" onSubmit={(e: FormEvent) => { e.preventDefault(); onSubmit?.(); }}>
+      <Icon name="search" />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)}
+        placeholder={t("Search township or listing")} aria-label={t("Search township or listing")} />
+    </form>
+  );
+}
+
+const matches = (l: Listing, q: string) =>
+  `${l.title} ${l.township.name} ${l.ward}`.toLowerCase().includes(q.trim().toLowerCase());
+
+function Results({ listings, heading }: { listings: Listing[]; heading: string }) {
+  const { t } = useLang();
+  const { loading } = useData();
+  if (loading) return <p className="muted center" role="status">Loading rentals…</p>;
+  if (!listings.length) {
+    return <Empty title="No rentals found" text="Try a different township, monthly budget, or property type."
+      action="Change filters" to="/filters" />;
+  }
+  return (
+    <>
+      <h2>{t(heading)}</h2>
+      <div className="grid">{listings.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
+    </>
+  );
+}
+
+function Toolbar({ sort, onSort, filtersTo }: { sort: string; onSort: () => void; filtersTo: string }) {
+  const { t } = useLang();
+  return (
+    <div className="split">
+      <Link className="btn outline" to={filtersTo}>{t("Filters")}</Link>
+      <button className="btn soft" onClick={onSort}>
+        {sort === "low" ? "Price: low" : sort === "high" ? "Price: high" : "Sort"}
+      </button>
+    </div>
+  );
+}
+
+const nextSort: Record<string, string> = { "": "low", low: "high", high: "" };
+const sorted = (list: Listing[], sort: string) =>
+  sort ? [...list].sort((a, b) => (sort === "low" ? 1 : -1) * (a.monthlyRent - b.monthlyRent)) : list;
+
+export function Home() {
+  const { t } = useLang();
+  const { listings, townships, loading } = useData();
+  const [q, setQ] = useState("");
+  const navigate = useNavigate();
+  const featured = listings.find((l) => l.status === "AVAILABLE") ?? listings[0];
+
+  return (
+    <Screen title="Shar Mal">
+      <section className="hero home-hero">
+        <small>Yangon, Myanmar</small>
+        <h2>{t("Find a rental near campus or work")}</h2>
+        <p className="muted">{t("Browse homes by township, monthly budget, and commute.")}</p>
+        <Link className="btn" to="/explore">{t("Explore housing")}</Link>
+        <img className="hero-art desktop-only" src="/figma/room.png" alt="" />
+      </section>
+      <SearchBox value={q} onChange={setQ} onSubmit={() => navigate(`/explore?q=${encodeURIComponent(q)}`)} />
+      <h2>{t("Explore by township")}</h2>
+      <div className="card list home-townships">
+        {townships.map((tw) => (
+          <Row key={tw.id} to={`/townships/${encodeURIComponent(tw.name)}`} icon="pin"
+            title={tw.name} sub={`${coverageText[tw.coverage]} · Pilot township`} />
+        ))}
+        {!loading && !townships.length && <p className="muted center">No townships yet.</p>}
+      </div>
+      {featured && (
+        <>
+          <h2>{t("Featured rental")}</h2>
+          <div className="grid"><ListingCard listing={featured} compact /></div>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+export function Explore() {
+  const { listings } = useData();
+  const [params, setParams] = useSearchParams();
+  const get = (k: string) => params.get(k) ?? "";
+  const set = (k: string, v: string) => {
+    const next = new URLSearchParams(params);
+    v ? next.set(k, v) : next.delete(k);
+    setParams(next, { replace: true });
+  };
+
+  const [q, township, min, max, type, sort] = ["q", "township", "min", "max", "type", "sort"].map(get);
+  const filtered = Boolean(q || township || min || max || type);
+  const results = sorted(
+    listings.filter((l) =>
+      matches(l, q) &&
+      (!township || l.township.name === township) &&
+      (!min || l.monthlyRent >= Number(min)) &&
+      (!max || l.monthlyRent <= Number(max)) &&
+      (!type || l.propertyType === type)),
+    sort
+  );
+  const chips = [township, type && typeLabel[type as keyof typeof typeLabel], min && `From ${min}`, max && `Up to ${max}`].filter(Boolean);
+
+  return (
+    <Screen title={filtered ? "Search results" : "Explore housing"}>
+      <SearchBox value={q} onChange={(v) => set("q", v)} />
+      <Toolbar sort={sort} onSort={() => set("sort", nextSort[sort] ?? "")} filtersTo={`/filters?${params}`} />
+      {chips.length > 0 && <div className="chips">{chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>}
+      <Results listings={results} heading={township ? `${township} rentals` : "Yangon rentals"} />
+    </Screen>
+  );
+}
+
+export function Filters() {
+  const { t } = useLang();
+  const { townships } = useData();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [f, setF] = useState({
+    township: params.get("township") ?? "",
+    min: params.get("min") ?? "",
+    max: params.get("max") ?? "",
+    type: params.get("type") ?? "",
+  });
+  const invalid = Boolean(f.min && f.max && Number(f.min) > Number(f.max));
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (invalid) return;
+    const next = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
+    navigate(`/explore?${next}`);
+  };
+
+  return (
+    <Screen title="Search filters" back nav={false} action={<Icon name="filter" />}>
+      <form onSubmit={submit} className="stack">
+        <div className="card filters">
+          <label className="label">{t("Township")}
+            <span className="field"><Icon name="pin-muted" />
+              <select value={f.township} onChange={(e) => setF({ ...f, township: e.target.value })}>
+                <option value="">All townships</option>
+                {townships.map((tw) => <option key={tw.id}>{tw.name}</option>)}
+              </select>
+            </span>
+          </label>
+          <fieldset>
+            <legend>{t("Monthly budget (MMK)")}</legend>
+            <div className="split">
+              {(["min", "max"] as const).map((k) => (
+                <span className="field" key={k}><Icon name="money" />
+                  <input type="number" min="0" step="10000" inputMode="numeric"
+                    placeholder={k === "min" ? "Min" : "Max"} aria-label={k === "min" ? "Minimum rent" : "Maximum rent"}
+                    value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+                </span>
+              ))}
+            </div>
+            {invalid && <p className="error" role="alert">Minimum can’t be more than maximum.</p>}
+          </fieldset>
+          <label className="label">{t("Property type")}
+            <span className="field"><Icon name="down" />
+              <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
+                <option value="">Any type</option>
+                {Object.entries(typeLabel).map(([v, label]) => <option key={v} value={v}>{t(label)}</option>)}
+              </select>
+            </span>
+          </label>
+        </div>
+        <button className="btn" disabled={invalid}>{t("Show rentals")}</button>
+        <button type="button" className="btn soft" onClick={() => setF({ township: "", min: "", max: "", type: "" })}>
+          {t("Reset filters")}
+        </button>
+      </form>
+    </Screen>
+  );
+}
+
+export function Townships() {
+  const { townships, listings } = useData();
+  const [q, setQ] = useState("");
+  const shown = townships.filter((tw) => tw.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <Screen title="Yangon townships">
+      <SearchBox value={q} onChange={setQ} />
+      <h2>Pilot townships</h2>
+      <div className="grid">
+        {shown.map((tw) => {
+          const count = listings.filter((l) => l.township.id === tw.id).length;
+          return (
+            <div key={tw.id} className="card township">
+              <Row to={`/townships/${encodeURIComponent(tw.name)}`} icon="pin" title={tw.name}
+                sub={`Yangon · ${count} ${count === 1 ? "listing" : "listings"}`} />
+              <Badge status={tw.coverage} />
+            </div>
+          );
+        })}
+      </div>
+      {!shown.length && <p className="muted center">No township matches your search.</p>}
+    </Screen>
+  );
+}
+
+export function TownshipListings() {
+  const { name = "" } = useParams();
+  const { listings, townships, loading } = useData();
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState("");
+  const township = townships.find((tw) => tw.name === name);
+  const inTownship = listings.filter((l) => l.township.name === name);
+
+  if (!loading && !inTownship.length) {
+    return (
+      <Screen title="Township coverage" back>
+        <Empty title="Listings coming soon"
+          text={`${name} does not have rental listings yet. Browse other townships for current coverage.`}
+          action="Explore townships" to="/townships" />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen title={`${name} listings`} back>
+      <SearchBox value={q} onChange={setQ} />
+      <Toolbar sort={sort} onSort={() => setSort(nextSort[sort])} filtersTo={`/filters?township=${encodeURIComponent(name)}`} />
+      {township?.coverage === "LIMITED_LISTINGS" && <Badge status="LIMITED_LISTINGS" />}
+      <Results listings={sorted(inTownship.filter((l) => matches(l, q)), sort)} heading={`${name} rentals`} />
+    </Screen>
+  );
+}

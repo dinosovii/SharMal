@@ -9,12 +9,14 @@ export const listingFilterSchema = z
       .number()
       .int()
       .nonnegative()
+      .max(2147483647)
       .optional(),
 
     maxRent: z.coerce
       .number()
       .int()
       .nonnegative()
+      .max(2147483647)
       .optional(),
 
     propertyType: z
@@ -42,7 +44,8 @@ export const listingFilterSchema = z
 export const listingIdSchema = z.coerce
   .number()
   .int()
-  .positive();
+  .positive()
+  .max(2147483647);
 
 export type ListingFilters = z.infer<
   typeof listingFilterSchema
