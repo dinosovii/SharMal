@@ -127,7 +127,7 @@ export function Contact() {
     <WithListing title="Rental contact">
       {(l) => (
         <div className="stack">
-          <div>
+          <div className="card summary">
             <h2 className="title">{l.title}</h2>
             <p className="muted">{l.township.name} · {money(l.monthlyRent)} / month</p>
             <Badge status={l.status} />
