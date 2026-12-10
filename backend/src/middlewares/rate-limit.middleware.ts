@@ -1,0 +1,30 @@
+import { createHash } from "node:crypto";
+import { NextFunction, Request, Response } from "express";
+import prisma from "../config/prisma";
+
+const WINDOW_MS = 15 * 60 * 1000;
+
+// Counts one attempt and returns the total in the current window, in a single atomic query.
+async function hit(value: string) {
+  const key = createHash("sha256").update(value).digest("hex");
+  const resetAt = new Date(Date.now() + WINDOW_MS);
+  const now = new Date();
+  const [row] = await prisma.$queryRaw<{ count: number }[]>`
+    INSERT INTO "RateLimit" ("key", "count", "resetAt") VALUES (${key}, 1, ${resetAt})
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN "RateLimit"."resetAt" < ${now} THEN 1 ELSE "RateLimit"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimit"."resetAt" < ${now} THEN ${resetAt} ELSE "RateLimit"."resetAt" END
+    RETURNING "count"`;
+  return row.count;
+}
+
+// 10 attempts per account and 100 per address, every 15 minutes.
+export async function limitSignIn(req: Request, res: Response, next: NextFunction) {
+  const email = String(req.body?.email ?? "").trim().toLowerCase();
+  const [byEmail, byAddress] = await Promise.all([hit(`email:${email}`), hit(`ip:${req.ip}`)]);
+  if (byEmail > 10 || byAddress > 100) {
+    res.status(429).json({ success: false, message: "Too many attempts. Try again later." });
+    return;
+  }
+  next();
+}

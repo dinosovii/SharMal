@@ -94,3 +94,10 @@ model Session {
 
   @@index([userId])
 }
+
+// Sign-in attempts are counted here so the limit holds across every server instance.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

@@ -11,6 +11,16 @@ const app = express();
 // On Vercel the client address arrives through a proxy; the sign-in limit needs the real one.
 if (process.env.VERCEL) app.set("trust proxy", 1);
 
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+  });
+  next();
+});
+
 app.use(
   cors({
     origin:
@@ -19,7 +29,7 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 app.use(morgan("dev"));
 
 app.get("/health", (req, res) => {
@@ -29,7 +39,17 @@ app.get("/health", (req, res) => {
   });
 });
 
-app.use("/api/auth", authRoutes);
+// Account responses are private and must never be cached.
+app.use("/api/auth", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+}, authRoutes);
+
+// Let the CDN answer repeat listing requests for 30 seconds, to take load off the server and database.
+app.use("/api", (req, res, next) => {
+  if (req.method === "GET") res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
+  next();
+});
 app.use("/api", listingRoutes);
 
 app.use((req, res) => {
