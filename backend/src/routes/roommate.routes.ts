@@ -21,9 +21,10 @@ const postSchema = z.object({
 const currentUser = (req: Request) => getUser(req.headers.authorization?.replace(/^Bearer /, "") ?? "");
 const signInFirst = (res: Response) => res.status(401).json({ success: false, message: "Sign in first." });
 
-// Anyone can browse; phone numbers are only sent to signed-in users.
+// Names, gender and contact details require sign-in.
 router.get("/", async (req, res) => {
   const user = await currentUser(req);
+  if (!user) return void signInFirst(res);
   const posts = await prisma.roommatePost.findMany({
     include: { user: { select: { name: true } } },
     orderBy: { createdAt: "desc" },

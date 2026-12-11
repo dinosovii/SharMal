@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useData, type Listing } from "../api";
+import { useData, useListing, type Listing } from "../api";
 import { useLang } from "../i18n";
 import { ReportListing } from "./Report";
 import { lazy, Suspense } from "react";
@@ -10,13 +10,16 @@ import { Empty, ListingCard, ListingState, Icon, Picture, Row, Screen, money, ty
 
 function WithListing({ title, children }: { title: string; children: (l: Listing) => ReactNode }) {
   const { id } = useParams();
-  const { listings, loading } = useData();
-  const listing = listings.find((l) => l.id === Number(id));
+  const result = useListing(id);
   return (
     <Screen title={title} back nav={false}>
-      {listing ? children(listing)
-        : loading ? <p className="muted center" role="status">Loading…</p>
-        : <Empty title="Listing not found" text="It may have been removed." action="Explore housing" to="/explore" />}
+      {result.status === "loading" && <p className="muted center" role="status">Loading…</p>}
+      {result.status === "missing" && <Empty title="Listing not found" text="It may have been removed." action="Explore housing" to="/explore" />}
+      {result.status === "error" && <Empty title="Couldn’t load this listing" text="Try again in a moment." action="Explore housing" to="/explore" />}
+      {result.status === "ready" && <>
+        {result.offline && <p className="notice" role="status">Server unavailable. Showing a sample listing.</p>}
+        {children(result.listing)}
+      </>}
     </Screen>
   );
 }
@@ -32,7 +35,21 @@ const mapsLink = (l: Listing) =>
 // Other rentals worth a look: same township first, then same type, then the closest rent. Rented ones are left out.
 function Suggestions({ current }: { current: Listing }) {
   const { t } = useLang();
-  const { listings } = useData();
+  const { listings: all, loading, offline } = useData();
+  // Opened from a direct link, the full list isn't loaded, so ask only for this township.
+  const [nearby, setNearby] = useState<Listing[]>([]);
+  const township = current.township.name;
+  useEffect(() => {
+    if (!loading) return;
+    const controller = new AbortController();
+    fetch(`/api/listings?township=${encodeURIComponent(township)}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : { data: [] }))
+      .then(({ data }) => setNearby(data))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [loading, township]);
+  if (offline) return null;
+  const listings = loading ? nearby : all;
   const score = (l: Listing) =>
     (l.township.name === current.township.name ? 2 : 0) + (l.propertyType === current.propertyType ? 1 : 0);
   const gap = (l: Listing) => Math.abs(l.monthlyRent - current.monthlyRent);
