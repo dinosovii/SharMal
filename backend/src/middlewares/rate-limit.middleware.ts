@@ -33,3 +33,12 @@ export async function limitSignIn(req: Request, res: Response, next: NextFunctio
   }
   next();
 }
+
+// For sign-ins that carry no email address: 100 per address every 15 minutes.
+export async function limitByAddress(req: Request, res: Response, next: NextFunction) {
+  if ((await hit(`ip:${req.ip}`)) > 100) {
+    res.status(429).json({ success: false, message: "Too many attempts. Try again later." });
+    return;
+  }
+  next();
+}

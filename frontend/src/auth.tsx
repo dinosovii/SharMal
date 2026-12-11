@@ -50,6 +50,7 @@ interface Auth {
   checking: boolean;
   signIn(email: string, password: string, remember: boolean): Promise<void>;
   signUp(name: string, email: string, password: string, agentPhone?: string): Promise<void>;
+  signInWithGoogle(credential: string): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -78,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checking,
     async signIn(email, password, remember) { start(await call("login", { email, password }), remember); },
     async signUp(name, email, password, agentPhone) { start(await call("register", { name, email, password, agentPhone }), true); },
+    async signInWithGoogle(credential) { start(await call("google", { credential }), true); },
     async signOut() {
       await call("logout", undefined, "POST").catch(() => {});
       token.clear();

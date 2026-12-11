@@ -68,6 +68,25 @@ export async function login(email: string, password: string) {
   return (await verifyPassword(password, user.passwordHash)) ? createSession(user) : null;
 }
 
+// Sign in with an email Google has verified, creating the account if needed.
+export async function loginWithGoogle(email: string, name: string) {
+  const found = await prisma.user.findUnique({ where: { email } });
+  // "google" is not a password hash, so no password can match it.
+  if (!found) {
+    const user = await prisma.user.create({ data: { name, email, passwordHash: "google" } });
+    return { ...(await createSession(user)), created: true };
+  }
+  if (found.passwordHash !== "google") {
+    // Emails aren't verified at sign-up, so someone else may have registered this one.
+    // Google proves who owns it: drop the old password and any open sessions.
+    await prisma.$transaction([
+      prisma.user.update({ where: { id: found.id }, data: { passwordHash: "google" } }),
+      prisma.session.deleteMany({ where: { userId: found.id } }),
+    ]);
+  }
+  return { ...(await createSession(found)), created: false };
+}
+
 export async function getUser(token: string) {
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const session = await prisma.session.findUnique({

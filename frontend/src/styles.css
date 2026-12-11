@@ -722,3 +722,5 @@ html[lang="my"] .tag, html[lang="my"] .badge, html[lang="my"] .btn { line-height
   .tabbar .tab { background: none; outline: none; -webkit-user-select: none; user-select: none; }
   .tabbar .tab:focus-visible .icon { outline: 2px solid #fff; border-radius: 50%; }
 }
+
+.google-button { display: flex; justify-content: center; width: 100%; min-height: 44px; }
