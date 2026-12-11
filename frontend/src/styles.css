@@ -659,3 +659,14 @@ html.vt .page > main, html.vt .page > .topbar { animation: none; }
   html[lang="my"] .auth-head h1 { position: relative; z-index: 1; max-width: 60%; font-size: 25px; line-height: 1.7; }
   html[lang="my"] .auth-head p { position: relative; z-index: 1; max-width: 60%; }
 }
+
+/* Near my uni or work */
+.land-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.land-actions .btn { width: auto; padding-inline: 22px; }
+.nearby-pick { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.nearby-pick p { margin: 0; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nearby-pick select { width: 100%; min-width: 0; border: 0; background: none; font: inherit; }
+.near-item { display: flex; flex-direction: column; gap: 6px; }
+.distance { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 600; }
+.near-item > .card { flex: 1; }

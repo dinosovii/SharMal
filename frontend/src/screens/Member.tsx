@@ -83,7 +83,10 @@ export function HomePage() {
             <li><Icon name="check" size={20} />{t("Near campus or work")}</li>
             <li><Icon name="check" size={20} />{t("Everything in one place")}</li>
           </ul>
-          <Link className="btn" to="/explore">{t("Explore housing")}</Link>
+          <div className="land-actions">
+            <Link className="btn" to="/explore">{t("Explore housing")}</Link>
+            <Link className="btn outline" to="/nearby">{t("Near my uni or work")}</Link>
+          </div>
         </div>
         <div className="land-art"><img src="/figma/room.png" alt="" /></div>
       </section>
