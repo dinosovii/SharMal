@@ -42,15 +42,15 @@ function Footer() {
     <footer className="footer">
       <div className="footer-brand">
         <Logo />
-        <p className="muted">Find rooms and apartments in Yangon by township, budget and commute.</p>
+        <p className="muted">{t("Find rooms and apartments in Yangon by township, budget and commute.")}</p>
       </div>
       {footerLinks.map(([title, links]) => (
         <nav key={title} aria-label={title}>
-          <h3>{title}</h3>
+          <h3>{t(title)}</h3>
           {links.map(([to, label]) => <Link key={to} to={to}>{t(label)}</Link>)}
         </nav>
       ))}
-      <small className="muted">© {new Date().getFullYear()} Shar Mal. Demo listings are examples, not real rentals.</small>
+      <small className="muted">© {new Date().getFullYear()} Shar Mal. {t("Demo listings are examples, not real rentals.")}</small>
     </footer>
   );
 }
@@ -127,21 +127,22 @@ export function Badge({ status }: { status: keyof typeof badges }) {
 
 // Listings still waiting for confirmation get a quiet grey label instead of a warning.
 export function ListingState({ status, note, checked }: { status: Listing["status"]; note?: boolean; checked?: string | null }) {
+  const { t } = useLang();
   // The badge always comes with the date it was checked, so it isn't read as live availability.
   if (status === "AVAILABLE") {
     return (
       <span className="state">
         <Badge status="ACCEPTED" />
-        {!note && <small className="muted">{checked ? `Checked ${new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "Check date not provided"}</small>}
+        {!note && <small className="muted">{checked ? `${t("Checked")} ${new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : t("Check date not provided")}</small>}
       </span>
     );
   }
   if (status === "RENTED") return <Badge status="RENTED" />;
-  if (note) return <p className="muted">Ask the agent to confirm availability.</p>;
+  if (note) return <p className="muted">{t("Ask the agent to confirm availability.")}</p>;
   return (
     <span className="state">
       <Badge status="NOT_CHECKED" />
-      <small className="muted">Ask the agent</small>
+      <small className="muted">{t("Ask the agent")}</small>
     </span>
   );
 }

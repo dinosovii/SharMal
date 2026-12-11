@@ -42,20 +42,20 @@ function TrustedAgents() {
   return (
     <>
       <h2>{t("Trusted agents")}</h2>
-      {agents && !agents.length && <div className="card"><p className="muted">No approved agents yet.</p></div>}
+      {agents && !agents.length && <div className="card"><p className="muted">{t("No approved agents yet.")}</p></div>}
       <div className="grid">
         {agents?.map((a) => (
           <div className="card agent" key={a.id}>
             <Avatar id={a.id} />
             <h3>{a.name}</h3>
-            <span className="tag green">✓ Approved agent</span>
+            <span className="tag green">✓ {t("Approved agent")}</span>
             {a.agentArea && <p className="muted">{a.agentArea}</p>}
-            <Link className="btn outline" to={`/agents/${a.id}`}>View profile</Link>
+            <Link className="btn outline" to={`/agents/${a.id}`}>{t("View profile")}</Link>
           </div>
         ))}
       </div>
       {!user?.agent && <Link className="btn become-agent" to="/agent-register">{t("Become an agent")}</Link>}
-      {user?.agent && <Link className="btn outline become-agent" to={`/agents/${user.id}`}>My agent profile</Link>}
+      {user?.agent && <Link className="btn outline become-agent" to={`/agents/${user.id}`}>{t("My agent profile")}</Link>}
     </>
   );
 }
@@ -72,7 +72,7 @@ export function HomePage() {
 
   return (
     <Screen title="Shar Mal">
-      {user?.agent === "PENDING" && <p className="notice" role="status">Your agent account is waiting for approval.</p>}
+      {user?.agent === "PENDING" && <p className="notice" role="status">{t("Your agent account is waiting for approval.")}</p>}
 
       <section className="land-hero">
         <div className="land-text">
@@ -80,8 +80,8 @@ export function HomePage() {
           <h2>{t("Find your next home in Yangon")}</h2>
           <p className="muted">{t("Browse homes by township, monthly budget, and commute.")}</p>
           <ul className="land-ticks">
-            <li><Icon name="check" size={20} />Near campus or work</li>
-            <li><Icon name="check" size={20} />Everything in one place</li>
+            <li><Icon name="check" size={20} />{t("Near campus or work")}</li>
+            <li><Icon name="check" size={20} />{t("Everything in one place")}</li>
           </ul>
           <Link className="btn" to="/explore">{t("Explore housing")}</Link>
         </div>
@@ -93,7 +93,7 @@ export function HomePage() {
           <Link key={s.to} className={`service ${s.tone}`} to={s.to}>
             <span className="service-icon"><Icon name={s.icon} /></span>
             <h3>{t(s.title)}</h3>
-            <p className="muted">{s.text}</p>
+            <p className="muted">{t(s.text)}</p>
             <strong>{t("Get started")} →</strong>
           </Link>
         ))}
@@ -110,14 +110,14 @@ export function HomePage() {
 
       <div className="section-head">
         <h2>{t("Popular houses")}</h2>
-        <p className="muted">Places you can look at now.</p>
+        <p className="muted">{t("Places you can look at now.")}</p>
       </div>
-      {loading && !popular.length && <p className="muted center" role="status">Loading…</p>}
+      {loading && !popular.length && <p className="muted center" role="status">{t("Loading…")}</p>}
       <div className="grid">{popular.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
 
       <section className="next-step">
         <h2>{t("Ready to take the next step?")}</h2>
-        <p>Find your new home or compare your favourites.</p>
+        <p>{t("Find your new home or compare your favourites.")}</p>
         <div className="next-actions">
           <Link className="btn" to="/explore">{t("Find a home")}</Link>
           <Link className="btn ghost" to="/compare">{t("Compare rooms")}</Link>
@@ -126,22 +126,22 @@ export function HomePage() {
 
       <div className="section-head">
         <h2>{t("How Shar Mal Works")}</h2>
-        <p className="muted">A simple way to find a home and move in with confidence.</p>
+        <p className="muted">{t("A simple way to find a home and move in with confidence.")}</p>
       </div>
       <ol className="steps">
         {steps.map(([title, text], i) => (
-          <li className="card" key={title}><b>{i + 1}</b><h3>{title}</h3><p className="muted">{text}</p></li>
+          <li className="card" key={title}><b>{i + 1}</b><h3>{t(title)}</h3><p className="muted">{t(text)}</p></li>
         ))}
       </ol>
 
       <section className="why">
         <div className="section-head">
-          <h2>Your new place. Your new chapter.</h2>
-          <p className="muted">We make finding a home easier.</p>
+          <h2>{t("Your new place. Your new chapter.")}</h2>
+          <p className="muted">{t("We make finding a home easier.")}</p>
         </div>
         <div className="why-grid">
           {reasons.map(([icon, title, text]) => (
-            <div className="card" key={title}><Icon name={icon} /><h3>{title}</h3><p className="muted">{text}</p></div>
+            <div className="card" key={title}><Icon name={icon} /><h3>{t(title)}</h3><p className="muted">{t(text)}</p></div>
           ))}
         </div>
       </section>

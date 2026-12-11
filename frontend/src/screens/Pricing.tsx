@@ -1,5 +1,6 @@
 // Planned prices from the team's business model. Nothing is charged yet.
 import { Link } from "react-router-dom";
+import { useLang } from "../i18n";
 import { Screen } from "../ui";
 
 const promotions = [
@@ -15,17 +16,18 @@ const agentPlans = [
 ];
 
 function Plans({ plans }: { plans: typeof promotions }) {
+  const { t } = useLang();
   return (
     <div className="plans">
       {plans.map((p) => (
         <article className="card plan" key={p.name}>
-          <h3>{p.name}</h3>
+          <h3>{t(p.name)}</h3>
           <p className="price">
-            <strong>{p.price.replace(" MMK", "")}</strong>
-            <span>{p.price === "Free" ? "no charge" : `MMK ${p.per}`}</span>
+            <strong>{t(p.price.replace(" MMK", ""))}</strong>
+            <span>{t(p.price === "Free" ? "no charge" : `MMK ${p.per}`)}</span>
           </p>
-          {p.price !== "Free" && <span className="tag">Coming soon</span>}
-          <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+          {p.price !== "Free" && <span className="tag">{t("Coming soon")}</span>}
+          <ul>{p.features.map((f) => <li key={f}>{t(f)}</li>)}</ul>
         </article>
       ))}
     </div>
@@ -51,18 +53,19 @@ const agentRows = [
 ];
 
 function Compare({ title, names, rows }: { title: string; names: string[]; rows: string[][] }) {
+  const { t } = useLang();
   return (
     <div className="card price-table">
       <table>
-        <caption>{title}</caption>
+        <caption>{t(title)}</caption>
         <thead>
-          <tr><td />{names.map((n) => <th key={n} scope="col">{n}</th>)}</tr>
+          <tr><td />{names.map((n) => <th key={n} scope="col">{t(n)}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map(([label, ...values]) => (
             <tr key={label}>
-              <th scope="row">{label}</th>
-              {values.map((v, i) => <td key={names[i]}>{v}</td>)}
+              <th scope="row">{t(label)}</th>
+              {values.map((v, i) => <td key={names[i]}>{t(v)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -72,43 +75,44 @@ function Compare({ title, names, rows }: { title: string; names: string[]; rows:
 }
 
 export function Pricing() {
+  const { t } = useLang();
   return (
     <Screen title="For landlords and agents" back>
       <section className="help-hero">
         <p className="renter-note">
-          <strong>Looking for a home? You don’t pay anything.</strong> This page is only for people who want to advertise a property.
+          <strong>{t("Looking for a home? You don’t pay anything.")}</strong> {t("This page is only for people who want to advertise a property.")}
         </p>
-        <span className="tag">Free during the pilot</span>
-        <h2>Advertising prices</h2>
-        <p className="muted">These paid plans are not available yet, and we don’t take any payments.</p>
+        <span className="tag">{t("Free during the pilot")}</span>
+        <h2>{t("Advertising prices")}</h2>
+        <p className="muted">{t("These paid plans are not available yet, and we don’t take any payments.")}</p>
         <button type="button" className="btn" onClick={() => document.getElementById("compare-prices")?.scrollIntoView({ behavior: "smooth" })}>
-          Compare prices
+          {t("Compare prices")}
         </button>
       </section>
 
       <div className="section-head">
-        <h2>Promote a listing</h2>
-        <p className="muted">Get more people to see your place.</p>
+        <h2>{t("Promote a listing")}</h2>
+        <p className="muted">{t("Get more people to see your place.")}</p>
       </div>
       <Plans plans={promotions} />
 
       <div className="section-head">
-        <h2>Agent plans</h2>
-        <p className="muted">For agents who manage several places.</p>
+        <h2>{t("Agent plans")}</h2>
+        <p className="muted">{t("For agents who manage several places.")}</p>
       </div>
       <Plans plans={agentPlans} />
 
       <div className="section-head" id="compare-prices">
-        <h2>Compare prices</h2>
-        <p className="muted">See what each option costs and what you get.</p>
+        <h2>{t("Compare prices")}</h2>
+        <p className="muted">{t("See what each option costs and what you get.")}</p>
       </div>
       <Compare title="Listing promotion" names={["Boost", "Featured"]} rows={promotionRows} />
       <Compare title="Agent plans" names={["Starter", "Professional", "Agency"]} rows={agentRows} />
 
       <p className="muted center">
-        Sponsored listings will be clearly labelled. Paying never gets a listing marked “Accepted”. Prices may change before launch.
+        {t("Sponsored listings will be clearly labelled. Paying never gets a listing marked “Accepted”. Prices may change before launch.")}
       </p>
-      <Link className="btn plans-cta" to="/agent-register">Register as an agent</Link>
+      <Link className="btn plans-cta" to="/agent-register">{t("Register as an agent")}</Link>
     </Screen>
   );
 }
