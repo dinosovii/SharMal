@@ -165,6 +165,7 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
         <Input label="Email" icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
         {agent && <Input label="Phone number" icon="phone" name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9 \-]{6,20}" placeholder="09 123 456 789" />}
         {agent && <p className="muted">We check every agent before showing them to renters. Your name and phone number will be public once approved.</p>}
+        {agent && <p className="center"><Link to="/pricing">See agent plans and pricing</Link></p>}
         <Input label="Password" icon="lock" name="password" type="password" minLength={signup ? 8 : undefined}
           autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "Create a password" : "Enter your password"} />
         {signup && <Input label="Confirm password" icon="lock" name="confirm" type="password" autoComplete="new-password" placeholder="Re-enter your password" />}

@@ -32,7 +32,7 @@ export function LangSwitch() {
 
 const footerLinks: [string, [string, string][]][] = [
   ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"]]],
-  ["For agents", [["/agent-register", "Become an agent"]]],
+  ["For agents", [["/agent-register", "Become an agent"], ["/pricing", "Pricing"]]],
   ["Support", [["/help", "Help center"], ["/about", "About us"], ["/support", "Contact Shar Mal"], ["/privacy", "Privacy policy"]]],
 ];
 
@@ -110,6 +110,7 @@ const badges = {
   AVAILABLE: { label: "Available", tone: "green", icon: "check" },
   PENDING_CONFIRMATION: { label: "Pending Confirmation", tone: "amber", icon: "clock" },
   ACCEPTED: { label: "Accepted", tone: "green", icon: "check" },
+  NOT_CHECKED: { label: "Not checked yet", tone: "grey", icon: "clock-grey" },
   RENTED: { label: "Rented", tone: "grey", icon: "clock-grey" },
   LIMITED_LISTINGS: { label: "Limited Listings", tone: "amber", icon: "info-amber" },
   COMING_SOON: { label: "Coming Soon", tone: "grey", icon: "clock-grey" },
@@ -123,7 +124,7 @@ export function Badge({ status }: { status: keyof typeof badges }) {
   );
 }
 
-// Listings still waiting for confirmation get a gentle note (or nothing) instead of a warning label.
+// Listings still waiting for confirmation get a quiet grey label instead of a warning.
 export function ListingState({ status, note, checked }: { status: Listing["status"]; note?: boolean; checked?: string | null }) {
   // The badge always comes with the date it was checked, so it isn't read as live availability.
   if (status === "AVAILABLE") {
@@ -135,7 +136,13 @@ export function ListingState({ status, note, checked }: { status: Listing["statu
     );
   }
   if (status === "RENTED") return <Badge status="RENTED" />;
-  return note ? <p className="muted">Ask the agent to confirm availability.</p> : null;
+  if (note) return <p className="muted">Ask the agent to confirm availability.</p>;
+  return (
+    <span className="state">
+      <Badge status="NOT_CHECKED" />
+      <small className="muted">Ask the agent</small>
+    </span>
+  );
 }
 
 export const typeLabel = { ROOM: "Room", APARTMENT: "Apartment", HOUSE: "House" };
