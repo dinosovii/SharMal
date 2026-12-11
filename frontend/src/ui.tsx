@@ -94,10 +94,15 @@ export function Screen({ title, back, nav = true, action, children }: {
           );
         })}
         <NavLink className="tab desktop-link" to="/about"><span>{t("About us")}</span></NavLink>
-        {!user && <NavLink className="tab desktop-link" to="/agent-register"><span>{t("Agent register")}</span></NavLink>}
-        {!user && <NavLink className="tab desktop-link" to="/signup"><span>{t("Customer register")}</span></NavLink>}
         <NavLink className="tab desktop-link" to="/pricing"><span>{t("For landlords")}</span></NavLink>
         <NavLink className="tab desktop-link" to="/help"><span>{t("Help center")}</span></NavLink>
+        <span className="nav-sep desktop-only" aria-hidden="true" />
+        {!user && (
+          <span className="join desktop-only">
+            <NavLink className="tab desktop-link" to="/agent-register"><span>{t("Agent register")}</span></NavLink>
+            <NavLink className="tab desktop-link" to="/signup"><span>{t("Customer register")}</span></NavLink>
+          </span>
+        )}
         <span className="desktop-only"><LangSwitch /></span>
         <Link className="signin desktop-only" to={user ? "/profile" : "/signin"}>
           {user ? user.name.split(" ")[0] : t("Login")}
