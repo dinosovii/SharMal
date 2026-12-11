@@ -46,6 +46,8 @@ export async function request(url: string, body?: object, method = body ? "POST"
 
 interface Auth {
   user: User | null;
+  /** True while a saved session is still being checked. */
+  checking: boolean;
   signIn(email: string, password: string, remember: boolean): Promise<void>;
   signUp(name: string, email: string, password: string, agentPhone?: string): Promise<void>;
   signOut(): Promise<void>;
@@ -56,10 +58,13 @@ export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [checking, setChecking] = useState(() => Boolean(token.get()));
 
   useEffect(() => {
     if (!token.get()) return;
-    call("me").then(setUser).catch((e) => { if (e.status === 401) token.clear(); });
+    call("me").then(setUser)
+      .catch((e) => { if (e.status === 401) token.clear(); })
+      .finally(() => setChecking(false));
   }, []);
 
   const start = (session: { token: string; user: User }, remember: boolean) => {
@@ -70,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: Auth = {
     user,
+    checking,
     async signIn(email, password, remember) { start(await call("login", { email, password }), remember); },
     async signUp(name, email, password, agentPhone) { start(await call("register", { name, email, password, agentPhone }), true); },
     async signOut() {
