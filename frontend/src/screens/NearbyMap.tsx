@@ -7,8 +7,24 @@ import type { Point } from "../places";
 
 export interface MapListing { id: number; at: Point; label: string; title: string }
 
-const pin = (kind: "room" | "stop", label: string) =>
-  L.divIcon({ className: "", html: `<span class="map-pin ${kind}">${label}</span>`, iconSize: [0, 0] });
+const pin = (kind: "room" | "stop", label: string, [dx, dy]: [number, number] = [0, 0]) =>
+  L.divIcon({ className: "", html: `<span class="map-pin ${kind}">${label}</span>`, iconSize: [0, 0], iconAnchor: [-dx, -dy] });
+
+// Places to try, nearest first, when a tag would cover another one.
+const offsets: [number, number][] = [[0, 0], [0, -32], [0, 32], [-60, 0], [60, 0], [-60, -32], [60, -32], [-60, 32], [60, 32], [0, -64], [0, 64], [-120, 0], [120, 0]];
+
+// Moves tags apart on screen. Redone after every zoom, because the gaps between places change.
+function spread(map: L.Map, tags: { marker: L.Marker; label: string }[], taken: { x: number; y: number; w: number }[]) {
+  const boxes = [...taken];
+  for (const { marker, label } of tags) {
+    const at = map.latLngToLayerPoint(marker.getLatLng());
+    const w = label.length * 8 + 28;
+    const free = offsets.find(([dx, dy]) =>
+      boxes.every((b) => Math.abs(at.x + dx - b.x) >= (w + b.w) / 2 || Math.abs(at.y + dy - b.y) >= 30)) ?? [0, 0];
+    boxes.push({ x: at.x + free[0], y: at.y + free[1], w });
+    marker.setIcon(pin("room", label, free));
+  }
+}
 
 export function NearbyMap({ place, placeLabel, listings, onPick }: {
   place: Point | null; placeLabel: string; listings: MapListing[]; onPick: (at: Point) => void;
@@ -32,16 +48,24 @@ export function NearbyMap({ place, placeLabel, listings, onPick }: {
   }, []);
 
   useEffect(() => {
+    const m = map.current!;
     const group = pins.current!;
     group.clearLayers();
-    for (const l of listings) {
-      L.marker(l.at, { icon: pin("room", l.label), alt: l.title }).on("click", () => navigate(`/listings/${l.id}`)).addTo(group);
-    }
-    if (place) {
-      L.marker(place, { icon: pin("stop", placeLabel), alt: placeLabel, zIndexOffset: 1000 }).addTo(group);
-      // Show the spot together with the closest few places.
-      map.current!.fitBounds(L.latLngBounds([place, ...listings.slice(0, 3).map((l) => l.at)]), { padding: [60, 60], maxZoom: 16 });
-    }
+    const tags = listings.map((l) => ({
+      label: l.label,
+      marker: L.marker(l.at, { icon: pin("room", l.label), alt: l.title }).on("click", () => navigate(`/listings/${l.id}`)).addTo(group),
+    }));
+    if (place) L.marker(place, { icon: pin("stop", placeLabel), alt: placeLabel, zIndexOffset: 1000 }).addTo(group);
+
+    const arrange = () => spread(m, tags, place ? [{ ...m.latLngToLayerPoint(place), w: placeLabel.length * 8 + 28 }] : []);
+    m.on("zoomend", arrange);
+    // Show the spot with the closest few places, or every place before a spot is chosen.
+    const show = place ? [place, ...listings.slice(0, 3).map((l) => l.at)] : listings.map((l) => l.at);
+    if (show.length) m.fitBounds(L.latLngBounds(show), { padding: [60, 60], maxZoom: 16, animate: false });
+    arrange();
+    return () => {
+      m.off("zoomend", arrange);
+    };
   }, [place, placeLabel, listings, navigate]);
 
   return <div className="real-map" ref={el} role="region" aria-label="Map of rentals near you" />;
