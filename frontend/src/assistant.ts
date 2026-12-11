@@ -1,3 +1,4 @@
+import { listingPath } from "./paths";
 // Answers questions from the help center and the listings. No outside AI service is used.
 import type { Listing } from "./api";
 import type { Lang } from "./i18n";
@@ -111,7 +112,7 @@ export function answer(input: string, listings: Listing[], siteLang: Lang): Repl
         ? `${where ? `${where} ` : ""}တွေ့ရှိတဲ့နေရာများ (ဈေးအနည်းဆုံးက စပြထားပါတယ်) -`
         : `Here ${found.length === 1 ? "is a place" : "are some places"}${what ? ` ${what}` : ""}, lowest rent first:`,
       links: found.map((l) => ({
-        to: `/listings/${l.id}`,
+        to: listingPath(l.id),
         label: `${l.title} · ${money(l.monthlyRent)}${l.nearestBusStop ? ` · ${l.nearestBusStop} ${lang === "my" ? "မှတ်တိုင်" : "bus stop"}` : ""}`,
       })),
     };

@@ -103,7 +103,7 @@ export function useListing(id: string | undefined): ListingResult {
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const propertyRoute = Boolean(useMatch("/listings/:id/*"));
+  const propertyRoute = Boolean(useMatch("/app/listing/:id/*"));
   const [data, setData] = useState<Data>({ listings: [], townships: [], loading: true, offline: false });
 
   const [wanted, setWanted] = useState(false);

@@ -1,3 +1,4 @@
+import { listingId, listingPath } from "../paths";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData, useListing, type Listing } from "../api";
@@ -9,8 +10,7 @@ import { PhotoCredit } from "../credits";
 import { Empty, ListingCard, ListingState, Icon, Picture, Row, Screen, money, typeLabel } from "../ui";
 
 function WithListing({ title, children }: { title: string; children: (l: Listing) => ReactNode }) {
-  const { id } = useParams();
-  const result = useListing(id);
+  const result = useListing(listingId(useParams().id));
   return (
     <Screen title={title} back nav={false}>
       {result.status === "loading" && <p className="muted center" role="status">Loading…</p>}
@@ -229,14 +229,14 @@ export function Contact() {
               <a className="btn outline" href={`sms:${dial(l.contactPhone)}?body=${encodeURIComponent(`Hello, I’m interested in “${l.title}” on Shar Mal.`)}`}>
                 Send message
               </a>
-              <Link to={`/listings/${l.id}`}>Back to rental</Link>
+              <Link to={listingPath(l.id)}>Back to rental</Link>
             </div>
           ) : (
             <div className="card empty">
               <span className="empty-icon"><Icon name="phone" /></span>
               <h2>Contact details unavailable</h2>
               <p className="muted">This listing has no phone number or external contact link yet.</p>
-              <Link className="btn" to={`/listings/${l.id}`}>Back to rental</Link>
+              <Link className="btn" to={listingPath(l.id)}>Back to rental</Link>
             </div>
           )}
         </div>
