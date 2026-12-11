@@ -9,6 +9,7 @@ export default defineConfig({
   },
   engine: "classic",
   datasource: {
-    url: env("DATABASE_URL"),
+    // Migrations need a direct connection. Neon on Vercel calls it DATABASE_URL_UNPOOLED.
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL_UNPOOLED || env("DATABASE_URL"),
   },
 });

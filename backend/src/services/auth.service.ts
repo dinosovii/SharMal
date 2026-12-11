@@ -69,6 +69,7 @@ export async function login(email: string, password: string) {
 }
 
 export async function getUser(token: string) {
+  if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const session = await prisma.session.findUnique({
     where: { tokenHash: hashToken(token) },
     include: { user: true },

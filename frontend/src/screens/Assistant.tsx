@@ -1,7 +1,7 @@
 // The floating robot button and its chat window.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useData } from "../api";
+import { useData, useLoadAll } from "../api";
 import { useLang } from "../i18n";
 import { answer, type Reply } from "../assistant";
 
@@ -39,6 +39,11 @@ export function Assistant() {
   const [messages, setMessages] = useState<Message[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const loadAll = useLoadAll();
+
+  useEffect(() => {
+    if (open) loadAll();
+  }, [open, loadAll]);
 
   // On phones the chat fills the part of the screen the keyboard leaves free.
   useEffect(() => {

@@ -1,9 +1,8 @@
 // Roommate finder: filter posts, see best matches, or share your own.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
 import { useData } from "../api";
-import { request, useAuth } from "../auth";
-import { Avatar, Icon, Screen, money } from "../ui";
+import { request, useAuth, type User } from "../auth";
+import { Avatar, Empty, Icon, Screen, money } from "../ui";
 
 type Gender = "ANY" | "FEMALE" | "MALE";
 interface Post {
@@ -68,7 +67,7 @@ function PostCard({ post: p, match, canDelete, onDelete }: { post: Post; match: 
         <button className="btn outline" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide profile" : "View profile"}</button>
         {p.phone
           ? <a className="btn" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>Contact</a>
-          : <Link className="btn" to="/signin">Contact</Link>}
+          : <span className="muted">Contact unavailable</span>}
         {canDelete && <button className="btn outline" onClick={onDelete}>Delete</button>}
       </div>
     </article>
@@ -77,6 +76,17 @@ function PostCard({ post: p, match, canDelete, onDelete }: { post: Post; match: 
 
 export function Roommates() {
   const { user } = useAuth();
+  if (!user) {
+    return (
+      <Screen title="Find a roommate" back>
+        <Empty icon="user" title="Sign in to find a roommate" text="Sign in to browse profiles or post your own request." action="Sign in" to="/signin" />
+      </Screen>
+    );
+  }
+  return <RoommateBoard key={user.id} user={user} />;
+}
+
+function RoommateBoard({ user }: { user: User }) {
   const { townships } = useData();
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState("");
@@ -95,10 +105,9 @@ export function Roommates() {
     }
   }, []);
 
-  // Reload after signing in or out, since phone numbers depend on it.
   useEffect(() => {
     load();
-  }, [load, user]);
+  }, [load]);
 
   const mine = posts?.find((p) => p.mine);
   const score = (p: Post) => (mine && !p.mine ? matchScore(mine, p) : 0);
@@ -159,14 +168,12 @@ export function Roommates() {
     <Screen title="Find a roommate" back>
       <div className="roommate-intro">
         <p className="muted">Browse roommate posts or share what you’re looking for.</p>
-        {user
-          ? <button className="btn outline" onClick={() => setWriting(!writing)}>{writing ? "Cancel" : mine ? "Edit my post" : "Post my request"}</button>
-          : <Link className="btn outline" to="/signin">Sign in to post</Link>}
+        <button className="btn outline" onClick={() => setWriting(!writing)}>{writing ? "Cancel" : mine ? "Edit my post" : "Post my request"}</button>
       </div>
 
       {error && <p className="notice" role="alert">{error}</p>}
 
-      {writing && user && (
+      {writing && (
         <form className="card roommate-form" onSubmit={submit}>
           <label className="label">Headline
             <span className="field"><input name="headline" required maxLength={60} defaultValue={mine?.headline} placeholder="Quiet student looking near campus" /></span>
@@ -225,10 +232,8 @@ export function Roommates() {
       </div>
       {!mine && (
         <div className="card match-banner">
-          <p className="muted">{user ? "Post your request to see who matches you best." : "Sign in to see which roommates suit you best."}</p>
-          {user
-            ? <button className="btn" onClick={() => setWriting(true)}>Post my request</button>
-            : <Link className="btn" to="/signin">Sign in</Link>}
+          <p className="muted">Post your request to see who matches you best.</p>
+          <button className="btn" onClick={() => setWriting(true)}>Post my request</button>
         </div>
       )}
 
@@ -238,7 +243,7 @@ export function Roommates() {
       )}
       <div className="roommate-grid">
         {shown.map((p) => (
-          <PostCard key={p.id} post={p} match={score(p) >= 4} canDelete={p.mine || user?.role === "ADMIN"} onDelete={() => remove(p.id)} />
+          <PostCard key={p.id} post={p} match={score(p) >= 4} canDelete={p.mine || user.role === "ADMIN"} onDelete={() => remove(p.id)} />
         ))}
       </div>
       <p className="muted center">Meet in a public place first, and never send money to someone you haven’t met.</p>

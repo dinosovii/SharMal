@@ -25,6 +25,17 @@ router.get("/", async (req, res) => {
   res.status(200).json({ success: true, data: agents });
 });
 
+router.all("/me", (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+router.get("/me", async (req, res) => {
+  const user = await currentUser(req);
+  if (!user) return void res.status(401).json({ success: false, message: "Sign in first." });
+  const agent = await prisma.user.findUnique({ where: { id: user.id }, select: profile });
+  res.status(200).json({ success: true, data: agent });
+});
+
 // A profile is public once approved. Before that only the agent and admins can see it.
 router.get("/:id", async (req, res) => {
   const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);

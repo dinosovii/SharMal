@@ -85,8 +85,8 @@ const privacy: [string, string[]][] = [
     "We don’t sell your information or show advertising.",
   ]],
   ["Who can see it", [
-    "Anyone: your roommate post with your name, and your agent profile with its phone number once approved.",
-    "Signed-in users only: the phone number on a roommate post.",
+    "Anyone: your agent profile with its phone number once approved.",
+    "Signed-in users only: roommate profiles, including names, gender and phone numbers.",
     "Shar Mal admins: agent applications and security records.",
   ]],
   ["Services we rely on", [
