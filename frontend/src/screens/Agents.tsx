@@ -1,0 +1,101 @@
+// Agent profiles, and the form for becoming an agent.
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useData } from "../api";
+import { request, useAuth } from "../auth";
+import { Avatar, Icon, Screen } from "../ui";
+import { AgentSignUp } from "./Account";
+
+export interface Agent {
+  id: number; name: string; agentPhone: string; agentArea: string | null; agentAbout: string | null;
+  agentApproved: boolean; createdAt: string; mine?: boolean;
+}
+
+export function AgentProfile() {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const [agent, setAgent] = useState<Agent | null>();
+
+  useEffect(() => {
+    request(`/api/agents/${id}`).then(setAgent).catch(() => setAgent(null));
+  }, [id, user]);
+
+  if (agent === undefined) return <Screen title="Agent profile" back><p className="muted center" role="status">Loading…</p></Screen>;
+  if (!agent) return <Screen title="Agent profile" back><p className="card muted">This agent profile isn’t available.</p></Screen>;
+
+  const number = agent.agentPhone.replace(/[^\d+]/g, "");
+  return (
+    <Screen title="Agent profile" back>
+      <section className="card agent-profile">
+        <Avatar id={agent.id} />
+        <h2>{agent.name}</h2>
+        <span className={agent.agentApproved ? "tag green" : "tag"}>{agent.agentApproved ? "Approved agent" : "Waiting for approval"}</span>
+        <ul className="roommate-facts">
+          <li><Icon name="pin" size={18} />{agent.agentArea ?? "Area not provided"}</li>
+          <li><Icon name="phone" size={18} />{agent.agentPhone}</li>
+          <li><Icon name="clock" size={18} />Joined {new Date(agent.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</li>
+        </ul>
+        <p className="muted">{agent.agentAbout ?? "This agent hasn’t added a description yet."}</p>
+        <div className="split">
+          <a className="btn" href={`tel:${number}`}>Call</a>
+          <a className="btn outline" href={`sms:${number}`}>Message</a>
+        </div>
+      </section>
+      {agent.mine
+        ? <Link className="btn outline" to="/agent-register">Edit my profile</Link>
+        : <Link className="btn outline" to="/agent-register">Become an agent</Link>}
+    </Screen>
+  );
+}
+
+// Signed-out visitors create an agent account; signed-in users just add their agent details.
+export function BecomeAgent() {
+  const { user } = useAuth();
+  return user ? <AgentForm id={user.id} isAgent={!!user.agent} /> : <AgentSignUp />;
+}
+
+function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
+  const { townships } = useData();
+  const [current, setCurrent] = useState<Agent | null | undefined>(isAgent ? undefined : null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (isAgent) request(`/api/agents/${id}`).then(setCurrent).catch(() => setCurrent(null));
+  }, [id, isAgent]);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await request("/api/agents/me", Object.fromEntries(new FormData(e.currentTarget)));
+      window.location.assign(`/agents/${id}`); // reload so the account shows its new agent status
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
+
+  const title = isAgent ? "My agent profile" : "Become an agent";
+  if (current === undefined) return <Screen title={title} back><p className="muted center" role="status">Loading…</p></Screen>;
+
+  return (
+    <Screen title={title} back>
+      {error && <p className="notice" role="alert">{error}</p>}
+      <form className="card roommate-form" onSubmit={submit}>
+        <label className="label">Phone number
+          <span className="field"><input name="agentPhone" type="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={current?.agentPhone} placeholder="09 123 456 789" /></span>
+        </label>
+        <label className="label">Area you cover
+          <span className="field"><input name="agentArea" required maxLength={60} list="areas" defaultValue={current?.agentArea ?? ""} placeholder="Kamayut" /></span>
+          <datalist id="areas">{townships.map((t) => <option key={t.id} value={t.name} />)}</datalist>
+        </label>
+        <label className="label">About you
+          <textarea name="agentAbout" required minLength={10} maxLength={500} rows={4} defaultValue={current?.agentAbout ?? ""} placeholder="Your experience and the kind of places you help with" />
+        </label>
+        <p className="muted">Your profile is shown publicly after an admin approves it.</p>
+        <button className="btn" disabled={busy}>{busy ? "Please wait…" : isAgent ? "Save profile" : "Become an agent"}</button>
+      </form>
+    </Screen>
+  );
+}

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextFunction, Request, Response } from "express";
 import prisma from "../config/prisma";
+import { logEvent } from "../services/event.service";
 
 const WINDOW_MS = 15 * 60 * 1000;
 
@@ -23,6 +24,10 @@ export async function limitSignIn(req: Request, res: Response, next: NextFunctio
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const [byEmail, byAddress] = await Promise.all([hit(`email:${email}`), hit(`ip:${req.ip}`)]);
   if (byEmail > 10 || byAddress > 100) {
+    // Record the first block only, so an attack can't flood the log.
+    if (byEmail === 11 || byAddress === 101) {
+      await logEvent("LOGIN_BLOCKED", req, `Too many attempts for ${email || "(no email)"}`);
+    }
     res.status(429).json({ success: false, message: "Too many attempts. Try again later." });
     return;
   }

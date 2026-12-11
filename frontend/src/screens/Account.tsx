@@ -23,8 +23,19 @@ export function Profile() {
         )}
       </section>
       <div className="card list"><Row to="/language" icon="document" title={t("Language")} sub="English / Burmese" /></div>
+      {user && (
+        <div className="card list">
+          {user.agent
+            ? <Row to={`/agents/${user.id}`} icon="user" title="My agent profile" sub={user.agent === "APPROVED" ? "Approved agent" : "Waiting for approval"} />
+            : <Row to="/agent-register" icon="user" title="Become an agent" sub="Create your agent profile" />}
+        </div>
+      )}
+      {user?.role === "ADMIN" && (
+        <div className="card list"><Row to="/admin" icon="info" title="Admin dashboard" sub="Security and activity logs" /></div>
+      )}
       <h2>About and support</h2>
       <div className="card list">
+        <Row to="/help" icon="info" title="Help center" sub="Answers and shortcuts" />
         <Row to="/about" icon="info" title="About Shar Mal" sub="Project and coverage" />
         <Row to="/support" icon="phone" title="Contact Shar Mal" sub="Support and listing feedback" />
         <Row to="/privacy" icon="document" title="Privacy policy" sub="Information and privacy" />
@@ -59,12 +70,54 @@ export const Support = () => (
   ]} />
 );
 
+const privacy: [string, string[]][] = [
+  ["Information we collect", [
+    "Account: your name, email address and password. Passwords are stored only in scrambled (hashed) form.",
+    "Agent profile: your phone number, the area you cover and your description.",
+    "Roommate post: your gender, occupation, township, budget, interests, hobbies, description and phone number.",
+    "Security records: sign-ups, sign-in attempts and errors, with the email address and IP address involved.",
+    "Listing reports: what you tell us about a listing, with your IP address to limit spam.",
+  ]],
+  ["How we use it", [
+    "To run your account, show your posts and profile, and approve agents.",
+    "To protect accounts, for example by blocking repeated wrong passwords.",
+    "We don’t sell your information or show advertising.",
+  ]],
+  ["Who can see it", [
+    "Anyone: your roommate post with your name, and your agent profile with its phone number once approved.",
+    "Signed-in users only: the phone number on a roommate post.",
+    "Shar Mal admins: agent applications and security records.",
+  ]],
+  ["Services we rely on", [
+    "Vercel hosts the website and Neon hosts the database, in Singapore or other countries outside Myanmar.",
+    "Fonts load from Google Fonts and bus stop maps from OpenFreeMap (using OpenStreetMap data). Map links you open go to Google. Each has its own privacy policy.",
+  ]],
+  ["Stored on your device", [
+    "Your language choice and, when you sign in, a sign-in key. We don’t use advertising or tracking cookies.",
+  ]],
+  ["How long we keep it", [
+    "Sign-in sessions end after 30 days. Security records older than 30 days are cleared periodically.",
+    "Accounts and profiles are kept until they are removed.",
+  ]],
+  ["Your choices", [
+    "You can browse without an account, and edit or delete your roommate post at any time.",
+    "To have your account or agent profile deleted, contact the Shar Mal team.",
+  ]],
+];
+
 export const Privacy = () => (
-  <TextPage title="Privacy policy" lead="Privacy information for Shar Mal users." items={[
-    ["Information collected", "Policy text to be supplied."],
-    ["How information is used", "Policy text to be supplied."],
-    ["Privacy contact", "Contact details have not been provided."],
-  ]} />
+  <Screen title="Privacy policy" back>
+    <section className="policy card">
+      <h2>Your privacy on Shar Mal</h2>
+      <p className="muted">What we collect, why, and who can see it. Last updated December 2026.</p>
+      {privacy.map(([title, lines]) => (
+        <div key={title}>
+          <h3>{title}</h3>
+          <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        </div>
+      ))}
+    </section>
+  </Screen>
 );
 
 function Input({ label, icon, ...props }: { label: string; icon: string } & React.InputHTMLAttributes<HTMLInputElement>) {
@@ -75,7 +128,7 @@ function Input({ label, icon, ...props }: { label: string; icon: string } & Reac
   );
 }
 
-function Auth({ signup }: { signup?: boolean }) {
+function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const { signIn, signUp } = useAuth();
@@ -89,9 +142,9 @@ function Auth({ signup }: { signup?: boolean }) {
     setBusy(true);
     setMessage("");
     try {
-      if (signup) await signUp(text("name"), text("email"), text("password"));
+      if (signup) await signUp(text("name"), text("email"), text("password"), agent ? text("phone").trim() : undefined);
       else await signIn(text("email"), text("password"), data.has("remember"));
-      navigate("/profile", { replace: true });
+      navigate("/", { replace: true });
     } catch (error) {
       setMessage((error as Error).message);
       setBusy(false);
@@ -103,13 +156,15 @@ function Auth({ signup }: { signup?: boolean }) {
       <div className="auth-head">
         <Link className="round" to="/profile" aria-label="Back"><Icon name="back-dark" /></Link>
         <h1>{signup ? <>Let’s get<br />started</> : <>Welcome<br />back</>}</h1>
-        <p className="muted">{signup ? "Create your Shar Mal account." : "Sign in to your Shar Mal account."}</p>
+        <p className="muted">{agent ? "Register as a rental agent." : signup ? "Create your Shar Mal account." : "Sign in to your Shar Mal account."}</p>
         <span className="auth-art"><img src="/figma/room.png" alt="" /></span>
       </div>
-      <form className="stack auth-form" onSubmit={submit} key={signup ? "up" : "in"}>
-        <h2 className="center">{signup ? "Sign up with email" : "Sign in with email"}</h2>
+      <form className="stack auth-form" onSubmit={submit} key={agent ? "agent" : signup ? "up" : "in"}>
+        <h2 className="center">{agent ? "Agent register" : signup ? "Customer register" : "Sign in with email"}</h2>
         {signup && <Input label="Full name" icon="user" name="name" autoComplete="name" placeholder="Enter your name" />}
         <Input label="Email" icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+        {agent && <Input label="Phone number" icon="phone" name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9 \-]{6,20}" placeholder="09 123 456 789" />}
+        {agent && <p className="muted">We check every agent before showing them to renters. Your name and phone number will be public once approved.</p>}
         <Input label="Password" icon="lock" name="password" type="password" minLength={signup ? 8 : undefined}
           autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "Create a password" : "Enter your password"} />
         {signup && <Input label="Confirm password" icon="lock" name="confirm" type="password" autoComplete="new-password" placeholder="Re-enter your password" />}
@@ -136,3 +191,4 @@ function Auth({ signup }: { signup?: boolean }) {
 
 export const SignIn = () => <Auth />;
 export const SignUp = () => <Auth signup />;
+export const AgentSignUp = () => <Auth signup agent />;

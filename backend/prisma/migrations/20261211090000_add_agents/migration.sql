@@ -1,0 +1,2 @@
+ALTER TABLE "User" ADD COLUMN "agentPhone" TEXT;
+ALTER TABLE "User" ADD COLUMN "agentApproved" BOOLEAN NOT NULL DEFAULT false;

@@ -7,6 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 enum PropertyType {
   ROOM
   APARTMENT
@@ -61,6 +66,7 @@ model Listing {
   lastCheckedAt       DateTime?
   isSample            Boolean           @default(false)
   photos              Photo[]
+  reports             Report[]
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
@@ -82,8 +88,15 @@ model User {
   name         String
   email        String    @unique
   passwordHash String
+  role         Role      @default(USER)
+  // Set only for agent accounts. Agents are listed publicly once an admin approves them.
+  agentPhone    String?
+  agentApproved Boolean  @default(false)
+  agentArea     String?
+  agentAbout    String?
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  roommatePost RoommatePost?
 }
 
 model Session {
@@ -100,4 +113,45 @@ model RateLimit {
   key     String   @id
   count   Int
   resetAt DateTime
+}
+
+// Security events and server errors shown on the admin dashboard.
+model Event {
+  id        Int      @id @default(autoincrement())
+  type      String
+  detail    String
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// One roommate post per account.
+model RoommatePost {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  township  String
+  budget    Int
+  gender    String
+  about     String
+  headline   String   @default("")
+  ownGender  String   @default("ANY")
+  occupation String   @default("Other")
+  interests  String[] @default([])
+  hobbies    String[] @default([])
+  phone     String
+  createdAt DateTime @default(now())
+}
+
+// A visitor flagging a wrong or misleading listing. Admins resolve them.
+model Report {
+  id         Int       @id @default(autoincrement())
+  listingId  Int
+  listing    Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reason     String
+  detail     String    @default("")
+  ip         String?
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
 }

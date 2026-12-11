@@ -1,0 +1,2 @@
+ALTER TABLE "User" ADD COLUMN "agentArea" TEXT;
+ALTER TABLE "User" ADD COLUMN "agentAbout" TEXT;

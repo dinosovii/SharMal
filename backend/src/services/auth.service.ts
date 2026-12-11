@@ -18,6 +18,7 @@ async function hashPassword(password: string) {
 
 async function verifyPassword(password: string, stored: string) {
   const [salt, key] = stored.split(":");
+  if (!key) return false; // accounts with no password, such as demo posts
   const actual = await derive(password, Buffer.from(salt, "hex"));
   return timingSafeEqual(actual, Buffer.from(key, "hex"));
 }
@@ -25,7 +26,13 @@ async function verifyPassword(password: string, stored: string) {
 // Only a hash of each session token is stored.
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-const toPublicUser = (user: User) => ({ id: user.id, name: user.name, email: user.email });
+const toPublicUser = (user: User) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  agent: user.agentPhone ? (user.agentApproved ? "APPROVED" : "PENDING") : null,
+});
 
 async function createSession(user: User) {
   const token = randomBytes(32).toString("hex");
@@ -37,10 +44,10 @@ async function createSession(user: User) {
 }
 
 // Returns null when the email is already registered.
-export async function register(name: string, email: string, password: string) {
+export async function register(name: string, email: string, password: string, agentPhone?: string) {
   try {
     const user = await prisma.user.create({
-      data: { name, email, passwordHash: await hashPassword(password) },
+      data: { name, email, passwordHash: await hashPassword(password), agentPhone },
     });
     return createSession(user);
   } catch (error) {

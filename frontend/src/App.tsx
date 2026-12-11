@@ -1,16 +1,41 @@
-import { useEffect } from "react";
+import { useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Welcome, Language } from "./screens/Onboarding";
-import { Home, Explore, Filters, Townships, TownshipListings } from "./screens/Browse";
+import { Explore, Filters, Townships, TownshipListings } from "./screens/Browse";
 import { Details, Photos, MapView, Contact } from "./screens/Property";
 import { Profile, About, Support, Privacy, SignIn, SignUp } from "./screens/Account";
+import { AdminGate } from "./screens/AdminGate";
+import { HomePage } from "./screens/Member";
+import { Compare } from "./screens/Compare";
+import { Roommates } from "./screens/Roommates";
+import { Help } from "./screens/Help";
+import { AgentProfile, BecomeAgent } from "./screens/Agents";
+import { Assistant } from "./screens/Assistant";
 import { store } from "./i18n";
 
 export default function App() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  const location = useLocation();
+  // The page on screen. It follows the address inside a view transition, so pages blend into each other.
+  const [shown, setShown] = useState(location);
+  const { pathname } = shown;
+  useLayoutEffect(() => {
+    if (location === shown) return;
+    const samePage = location.pathname === shown.pathname;
+    const show = () => {
+      flushSync(() => setShown(location));
+      if (!samePage) window.scrollTo(0, 0);
+    };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (samePage || still || !document.startViewTransition) {
+      setShown(location);
+      if (!samePage) window.scrollTo(0, 0);
+    } else {
+      document.documentElement.classList.add("vt");
+      document.startViewTransition(show);
+    }
+  }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   // First visit starts at the welcome screen.
   if (pathname === "/" && !store.get("sharmal.onboarded")) {
@@ -19,11 +44,16 @@ export default function App() {
 
   // The key replays the enter animation on every page change.
   return (
+    <>
     <div className="route-view" key={pathname}>
-    <Routes>
+    <Routes location={shown}>
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/language" element={<Language />} />
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/compare" element={<Compare />} />
+      <Route path="/roommates" element={<Roommates />} />
+      <Route path="/agent-register" element={<BecomeAgent />} />
+      <Route path="/agents/:id" element={<AgentProfile />} />
       <Route path="/explore" element={<Explore />} />
       <Route path="/filters" element={<Filters />} />
       <Route path="/townships" element={<Townships />} />
@@ -33,6 +63,8 @@ export default function App() {
       <Route path="/listings/:id/map" element={<MapView />} />
       <Route path="/listings/:id/contact" element={<Contact />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/admin" element={<AdminGate />} />
+      <Route path="/help" element={<Help />} />
       <Route path="/about" element={<About />} />
       <Route path="/support" element={<Support />} />
       <Route path="/privacy" element={<Privacy />} />
@@ -41,5 +73,7 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </div>
+    {pathname !== "/welcome" && pathname !== "/language" && <Assistant />}
+    </>
   );
 }

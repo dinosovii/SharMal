@@ -5,8 +5,9 @@ import {
 } from "express";
 
 import { ZodError } from "zod";
+import { logEvent } from "../services/event.service";
 
-export function errorHandler(
+export async function errorHandler(
   error: unknown,
   req: Request,
   res: Response,
@@ -31,6 +32,8 @@ export function errorHandler(
   }
 
   console.error(error);
+  const message = error instanceof Error ? error.message.trim().split("\n").pop() : String(error);
+  await logEvent("SERVER_ERROR", req, `${req.method} ${req.path}: ${message}`);
 
   res.status(500).json({
     success: false,

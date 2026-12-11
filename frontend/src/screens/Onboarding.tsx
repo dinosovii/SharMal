@@ -1,9 +1,19 @@
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "../ui";
 import { store, useLang } from "../i18n";
 
+const SPLASH_MS = 4000;
+
 export function Welcome() {
   const { t } = useLang();
+  const navigate = useNavigate();
+  // Moves on by itself; tapping skips the wait.
+  useEffect(() => {
+    const timer = setTimeout(() => navigate("/language", { replace: true }), SPLASH_MS);
+    return () => clearTimeout(timer);
+  }, [navigate]);
+
   return (
     <Link className="screen splash" to="/language" aria-label="Get started">
       <img className="splash-bg" src="/figma/splash-bg.png" alt="" />
@@ -12,6 +22,7 @@ export function Welcome() {
         <h1>{t("Welcome to")}<br />Shar Mal</h1>
         <p lang="my">ရှာမယ်နဲ့စိတ်ချစွာရှာစို့</p>
       </div>
+      <span className="splash-progress" aria-hidden="true"><i style={{ animationDuration: `${SPLASH_MS}ms` }} /></span>
     </Link>
   );
 }

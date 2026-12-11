@@ -1,0 +1,5 @@
+ALTER TABLE "RoommatePost" ADD COLUMN "headline" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "RoommatePost" ADD COLUMN "ownGender" TEXT NOT NULL DEFAULT 'ANY';
+ALTER TABLE "RoommatePost" ADD COLUMN "occupation" TEXT NOT NULL DEFAULT 'Other';
+ALTER TABLE "RoommatePost" ADD COLUMN "interests" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "RoommatePost" ADD COLUMN "hobbies" TEXT[] DEFAULT ARRAY[]::TEXT[];
