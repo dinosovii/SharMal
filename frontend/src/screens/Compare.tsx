@@ -1,3 +1,4 @@
+import { listingPath } from "../paths";
 // Side-by-side comparison of up to three rentals.
 import { Link, useSearchParams } from "react-router-dom";
 import { useData, type Listing } from "../api";
@@ -118,7 +119,7 @@ export function Compare() {
                 <ul className="pros">{pros.length ? pros.map((p) => <li key={p}>{p}</li>) : <li>None listed</li>}</ul>
                 <h4>Cons</h4>
                 <ul className="cons">{cons.length ? cons.map((c) => <li key={c}>{c}</li>) : <li>None found</li>}</ul>
-                <Link className="btn" to={`/listings/${l.id}`}>{t("View")}</Link>
+                <Link className="btn" to={listingPath(l.id)}>{t("View")}</Link>
               </div>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { listingPath } from "../paths";
 // A map of the person's uni or workplace with the rentals around it. Tapping the map moves the spot.
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -53,7 +54,7 @@ export function NearbyMap({ place, placeLabel, listings, onPick }: {
     group.clearLayers();
     const tags = listings.map((l) => ({
       label: l.label,
-      marker: L.marker(l.at, { icon: pin("room", l.label), alt: l.title }).on("click", () => navigate(`/listings/${l.id}`)).addTo(group),
+      marker: L.marker(l.at, { icon: pin("room", l.label), alt: l.title }).on("click", () => navigate(listingPath(l.id))).addTo(group),
     }));
     if (place) L.marker(place, { icon: pin("stop", placeLabel), alt: placeLabel, zIndexOffset: 1000 }).addTo(group);
 

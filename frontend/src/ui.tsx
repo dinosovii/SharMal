@@ -1,3 +1,4 @@
+import { listingPath } from "./paths";
 import type { CSSProperties, ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useData, type Listing } from "./api";
@@ -172,7 +173,7 @@ export function Picture({ src, alt = "", height, offset = -93 }: {
 export function ListingCard({ listing, compact }: { listing: Listing; compact?: boolean }) {
   const { t } = useLang();
   return (
-    <Link to={`/listings/${listing.id}`} className="card listing">
+    <Link to={listingPath(listing.id)} className="card listing">
       <Picture src={listing.photos[0]?.url} alt={listing.title} height={compact ? 50 : 106} />
       <div className="listing-head">
         <h3>{listing.title}</h3>

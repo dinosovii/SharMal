@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { listingPath } from "./paths";
 import { Welcome, Language } from "./screens/Onboarding";
 import { Explore, Filters, Townships, TownshipListings } from "./screens/Browse";
 import { Details, Photos, MapView, Contact } from "./screens/Property";
@@ -15,6 +16,13 @@ import { Assistant } from "./screens/Assistant";
 import { Pricing } from "./screens/Pricing";
 import { Nearby } from "./screens/Nearby";
 import { store } from "./i18n";
+
+// Links shared before the address changed, like /listings/5/map, still work.
+function OldListingLink() {
+  const { id = "", "*": rest } = useParams();
+  const path = /^\d+$/.test(id) ? listingPath(Number(id)) : `/app/listing/${id}`;
+  return <Navigate to={rest ? `${path}/${rest}` : path} replace />;
+}
 
 export default function App() {
   const location = useLocation();
@@ -60,10 +68,11 @@ export default function App() {
       <Route path="/filters" element={<Filters />} />
       <Route path="/townships" element={<Townships />} />
       <Route path="/townships/:name" element={<TownshipListings />} />
-      <Route path="/listings/:id" element={<Details />} />
-      <Route path="/listings/:id/photos" element={<Photos />} />
-      <Route path="/listings/:id/map" element={<MapView />} />
-      <Route path="/listings/:id/contact" element={<Contact />} />
+      <Route path="/listings/:id/*" element={<OldListingLink />} />
+      <Route path="/app/listing/:id" element={<Details />} />
+      <Route path="/app/listing/:id/photos" element={<Photos />} />
+      <Route path="/app/listing/:id/map" element={<MapView />} />
+      <Route path="/app/listing/:id/contact" element={<Contact />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/admin" element={<AdminGate />} />
       <Route path="/nearby" element={<Nearby />} />

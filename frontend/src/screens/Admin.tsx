@@ -1,3 +1,4 @@
+import { listingPath } from "../paths";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { request, useAuth } from "../auth";
@@ -110,7 +111,7 @@ export function Admin() {
             {data.reports?.map((r) => (
               <div className="log-row" key={r.id}>
                 <span className={`tag ${r.reason === "SCAM" ? "red" : "amber"}`}>{reportReasons[r.reason] ?? r.reason}</span>
-                <Link to={`/listings/${r.listing.id}`}>{r.listing.title}</Link>
+                <Link to={listingPath(r.listing.id)}>{r.listing.title}</Link>
                 {r.detail && <span>{r.detail}</span>}
                 <small className="muted">{new Date(r.createdAt).toLocaleString()}</small>
                 <button className="btn outline small" onClick={() => resolve(r.id)}>Mark resolved</button>
