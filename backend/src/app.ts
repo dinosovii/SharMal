@@ -33,6 +33,8 @@ app.use(
   })
 );
 
+// An agent profile carries a photo, so it may be larger than other requests.
+app.use("/api/agents/me", express.json({ limit: "120kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(morgan("dev"));
 

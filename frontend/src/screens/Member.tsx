@@ -46,7 +46,7 @@ function TrustedAgents() {
       <div className="grid">
         {agents?.map((a) => (
           <div className="card agent" key={a.id}>
-            <Avatar id={a.id} />
+            <Avatar id={a.id} photo={a.agentPhoto} />
             <h3>{a.name}</h3>
             <span className="tag green">✓ {t("Approved agent")}</span>
             {a.agentArea && <p className="muted">{a.agentArea}</p>}
@@ -88,7 +88,7 @@ export function HomePage() {
             <Link className="btn outline" to="/nearby">{t("Near my uni or work")}</Link>
           </div>
         </div>
-        <div className="land-art"><img src="/figma/room.png" alt="" /></div>
+        <div className="land-art"><img src="/figma/room.webp" alt="" /></div>
       </section>
 
       <nav className="services" aria-label="Main services">

@@ -8,6 +8,7 @@ import { AgentSignUp } from "./Account";
 
 export interface Agent {
   id: number; name: string; agentPhone: string; agentArea: string | null; agentAbout: string | null;
+  agentPhoto: string | null;
   agentApproved: boolean; createdAt: string; mine?: boolean;
 }
 
@@ -27,7 +28,7 @@ export function AgentProfile() {
   return (
     <Screen title="Agent profile" back>
       <section className="card agent-profile">
-        <Avatar id={agent.id} />
+        <Avatar id={agent.id} photo={agent.agentPhoto} />
         <h2>{agent.name}</h2>
         <span className={agent.agentApproved ? "tag green" : "tag"}>{agent.agentApproved ? "Approved agent" : "Waiting for approval"}</span>
         <ul className="roommate-facts">
@@ -48,6 +49,20 @@ export function AgentProfile() {
   );
 }
 
+// Crops the middle square and scales it to 256px, which keeps the upload to a few kilobytes.
+async function shrinkPhoto(file: File) {
+  const image = await createImageBitmap(file);
+  const side = Math.min(image.width, image.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, 256, 256);
+  context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 256, 256);
+  image.close();
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
+
 // Signed-out visitors create an agent account; signed-in users just add their agent details.
 export function BecomeAgent() {
   const { user } = useAuth();
@@ -59,6 +74,19 @@ function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
   const [current, setCurrent] = useState<Agent | null | undefined>(isAgent ? undefined : null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // undefined: unchanged. null: removed.
+  const [photo, setPhoto] = useState<string | null>();
+  const shown = photo === undefined ? current?.agentPhoto : photo;
+
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setPhoto(await shrinkPhoto(file));
+      setError("");
+    } catch {
+      setError("Couldn’t read that picture. Try a JPG or PNG photo.");
+    }
+  };
 
   useEffect(() => {
     if (isAgent) request(`/api/agents/${id}`).then(setCurrent).catch(() => setCurrent(null));
@@ -68,7 +96,7 @@ function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
     e.preventDefault();
     setBusy(true);
     try {
-      await request("/api/agents/me", Object.fromEntries(new FormData(e.currentTarget)));
+      await request("/api/agents/me", { ...Object.fromEntries(new FormData(e.currentTarget)), ...(photo !== undefined && { agentPhoto: photo }) });
       window.location.assign(`/agents/${id}`); // reload so the account shows its new agent status
     } catch (err) {
       setError((err as Error).message);
@@ -84,6 +112,14 @@ function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
       {error && <p className="notice" role="alert">{error}</p>}
       <Link className="pricing-link" to="/pricing">See agent plans and pricing →</Link>
       <form className="card roommate-form" onSubmit={submit}>
+        <div className="photo-pick">
+          <Avatar id={id} photo={shown} />
+          <label className="btn outline">
+            {shown ? "Change photo" : "Add a photo"}
+            <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+          </label>
+          {shown && <button type="button" className="btn outline" onClick={() => setPhoto(null)}>Remove</button>}
+        </div>
         <label className="label">Phone number
           <span className="field"><input name="agentPhone" type="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={current?.agentPhone} placeholder="09 123 456 789" /></span>
         </label>

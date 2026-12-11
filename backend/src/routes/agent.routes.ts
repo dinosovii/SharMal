@@ -9,9 +9,11 @@ const profileSchema = z.object({
   agentPhone: z.string().trim().regex(/^\+?[0-9 -]{6,20}$/),
   agentArea: z.string().trim().min(1).max(60),
   agentAbout: z.string().trim().min(10).max(500),
+  // Left out means "keep the current photo"; null removes it. Only JPEG data is accepted.
+  agentPhoto: z.string().max(100_000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/).nullable().optional(),
 });
 
-const profile = { id: true, name: true, agentPhone: true, agentArea: true, agentAbout: true, agentApproved: true, createdAt: true } as const;
+const profile = { id: true, name: true, agentPhone: true, agentArea: true, agentAbout: true, agentPhoto: true, agentApproved: true, createdAt: true } as const;
 
 const currentUser = (req: Request) => getUser(req.headers.authorization?.replace(/^Bearer /, "") ?? "");
 

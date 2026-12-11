@@ -94,6 +94,8 @@ model User {
   agentApproved Boolean  @default(false)
   agentArea     String?
   agentAbout    String?
+  // A small JPEG as a data URL. The website shrinks it before upload.
+  agentPhoto    String?
   createdAt    DateTime  @default(now())
   sessions     Session[]
   roommatePost RoommatePost?

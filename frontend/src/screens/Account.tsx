@@ -76,7 +76,7 @@ const privacy: [string, string[]][] = [
   ["Information we collect", [
     "Account: your name, email address and password. Passwords are stored only in scrambled (hashed) form.",
     "If you continue with Google, we get your name and email address from Google. We never see your Google password.",
-    "Agent profile: your phone number, the area you cover and your description.",
+    "Agent profile: your phone number, the area you cover, your description and your photo if you add one.",
     "Roommate post: your gender, occupation, township, budget, interests, hobbies, description and phone number.",
     "Security records: sign-ups, sign-in attempts and errors, with the email address and IP address involved.",
     "Listing reports: what you tell us about a listing, with your IP address to limit spam.",
@@ -162,7 +162,7 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
         <Link className="round" to="/profile" aria-label="Back"><Icon name="back-dark" /></Link>
         <h1>{signup ? t("Let’s get started") : t("Welcome back")}</h1>
         <p className="muted">{t(agent ? "Register as a rental agent." : signup ? "Create your Shar Mal account." : "Sign in to your Shar Mal account.")}</p>
-        <span className="auth-art"><img src="/figma/room.png" alt="" /></span>
+        <span className="auth-art"><img src="/figma/room.webp" alt="" /></span>
       </div>
       <form className="stack auth-form" onSubmit={submit} key={agent ? "agent" : signup ? "up" : "in"}>
         <h2 className="center">{t(agent ? "Agent register" : signup ? "Customer register" : "Sign in with email")}</h2>
