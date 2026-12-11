@@ -1,0 +1,77 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [feature/backend-setup]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend build and tests
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder so Prisma can generate its client. The tests don't connect to a database.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  deploy:
+    name: Deploy to Vercel
+    needs: [backend, frontend]
+    # Only after a merge into the main branch.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_7k63z45cBZKIL3VnvKuTj7b7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for the Vercel token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::VERCEL_TOKEN is not set, so nothing was deployed."
+          fi
+      # Backend first, so the website never runs ahead of its API.
+      - name: Deploy backend
+        if: env.VERCEL_TOKEN != ''
+        working-directory: backend
+        env:
+          VERCEL_PROJECT_ID: prj_pImFJzRQhzvIYRtd5W6obtcjtjms
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Deploy frontend
+        if: env.VERCEL_TOKEN != ''
+        working-directory: frontend
+        env:
+          VERCEL_PROJECT_ID: prj_OmYpjl8WgHpy9VWH27uNFOteV0uQ
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
