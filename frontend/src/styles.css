@@ -724,3 +724,6 @@ html[lang="my"] .tag, html[lang="my"] .badge, html[lang="my"] .btn { line-height
 }
 
 .google-button { display: flex; justify-content: center; width: 100%; min-height: 44px; }
+
+/* No footer on phones; the bottom bar and "Back to home" cover navigation. */
+@media (max-width: 767px) { .footer { display: none; } }
