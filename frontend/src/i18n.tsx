@@ -53,6 +53,7 @@ const my: Record<string, string> = {
   "Help center": "အကူအညီ",
   "New place. Less uncertainty.": "နေရာသစ်။ စိုးရိမ်စရာ နည်းနည်း။",
   "Back to home": "ပင်မသို့ ပြန်သွားမည်",
+  "Not checked yet": "မစစ်ဆေးရသေး",
   "View": "ကြည့်မည်",
   "Accepted": "လက်ခံပြီး",
   "Pending Confirmation": "အတည်ပြုရန် စောင့်ဆိုင်း",

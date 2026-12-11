@@ -586,3 +586,13 @@ html.vt .page > main, html.vt .page > .topbar { animation: none; }
 @media (min-width: 768px) { .assistant { right: 28px; bottom: 28px; } }
 .bubble, .starters button, .chat input { line-height: 1.7; }
 .chat-log > * { flex-shrink: 0; }
+
+/* Pricing */
+.plans { display: grid; gap: 14px; }
+.plan { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.plan .price { margin: 0; font-size: 22px; font-weight: 600; color: var(--brand); }
+.plan .price small { font-size: 13px; font-weight: 400; }
+.plan ul { margin: 0; padding-left: 18px; line-height: 1.9; }
+.plans-cta { display: flex; justify-content: center; max-width: 320px; margin: 8px auto 0; }
+.pricing-link { display: inline-block; margin-bottom: 12px; color: var(--brand); font-weight: 500; }
+@media (min-width: 768px) { .plans { grid-template-columns: repeat(3, 1fr); } }

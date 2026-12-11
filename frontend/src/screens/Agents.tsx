@@ -82,6 +82,7 @@ function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
   return (
     <Screen title={title} back>
       {error && <p className="notice" role="alert">{error}</p>}
+      <Link className="pricing-link" to="/pricing">See agent plans and pricing →</Link>
       <form className="card roommate-form" onSubmit={submit}>
         <label className="label">Phone number
           <span className="field"><input name="agentPhone" type="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={current?.agentPhone} placeholder="09 123 456 789" /></span>
