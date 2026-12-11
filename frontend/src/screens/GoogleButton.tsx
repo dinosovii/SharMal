@@ -25,12 +25,16 @@ const loadScript = () =>
     document.head.append(el);
   }));
 
+// Google allows initialize() only once per page, so it hands the credential to whichever button is showing.
+let initializedFor = "";
+let onCredential: (credential: string) => void = () => {};
+
 export function GoogleButton({ onDone, onError }: { onDone: () => void; onError: (message: string) => void }) {
   const { signInWithGoogle } = useAuth();
   const { lang, t } = useLang();
   const [clientId, setClientId] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
-  // Google keeps the first callback it is given, so reach the latest functions through a ref.
+  // The callback outlives renders, so reach the latest functions through a ref.
   const handlers = useRef({ signInWithGoogle, onDone, onError });
   handlers.current = { signInWithGoogle, onDone, onError };
 
@@ -44,14 +48,15 @@ export function GoogleButton({ onDone, onError }: { onDone: () => void; onError:
     loadScript().then(() => {
       const google = window.google?.accounts.id;
       if (!active || !google || !box.current) return;
-      google.initialize({
-        client_id: clientId,
-        callback: ({ credential }) => {
-          handlers.current.signInWithGoogle(credential)
-            .then(() => handlers.current.onDone())
-            .catch((e: Error) => handlers.current.onError(e.message));
-        },
-      });
+      onCredential = (credential) => {
+        handlers.current.signInWithGoogle(credential)
+          .then(() => handlers.current.onDone())
+          .catch((e: Error) => handlers.current.onError(e.message));
+      };
+      if (initializedFor !== clientId) {
+        initializedFor = clientId;
+        google.initialize({ client_id: clientId, callback: ({ credential }) => onCredential(credential) });
+      }
       box.current.replaceChildren();
       google.renderButton(box.current, {
         theme: "outline", size: "large", shape: "pill", text: "continue_with",
