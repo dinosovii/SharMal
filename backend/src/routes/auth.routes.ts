@@ -1,7 +1,8 @@
 import { Request, Router } from "express";
-import { limitSignIn } from "../middlewares/rate-limit.middleware";
+import { limitByAddress, limitSignIn } from "../middlewares/rate-limit.middleware";
 import { logEvent } from "../services/event.service";
 import * as auth from "../services/auth.service";
+import { googleClientId, verifyGoogleToken } from "../services/google.service";
 import { loginSchema, registerSchema } from "../validators/auth.validator";
 
 const router = Router();
@@ -28,6 +29,24 @@ router.post("/login", limitSignIn, async (req, res) => {
     return;
   }
   await logEvent("LOGIN_OK", req, email);
+  res.status(200).json({ success: true, data: session });
+});
+
+// The site only shows the Google button when a client ID is configured.
+router.get("/google", (req, res) => {
+  res.status(200).json({ success: true, data: { clientId: googleClientId() } });
+});
+
+router.post("/google", limitByAddress, async (req, res) => {
+  const credential = req.body?.credential;
+  const profile = typeof credential === "string" && credential.length < 5000 ? await verifyGoogleToken(credential) : null;
+  if (!profile) {
+    await logEvent("LOGIN_FAILED", req, "Google sign-in was rejected");
+    res.status(401).json({ success: false, message: "Google sign-in didn’t work. Try again." });
+    return;
+  }
+  const { created, ...session } = await auth.loginWithGoogle(profile.email, profile.name);
+  await logEvent(created ? "SIGNUP" : "LOGIN_OK", req, `${profile.email} (Google)`);
   res.status(200).json({ success: true, data: session });
 });
 

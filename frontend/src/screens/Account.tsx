@@ -1,3 +1,4 @@
+import { GoogleButton } from "./GoogleButton";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
@@ -74,6 +75,7 @@ export const Support = () => (
 const privacy: [string, string[]][] = [
   ["Information we collect", [
     "Account: your name, email address and password. Passwords are stored only in scrambled (hashed) form.",
+    "If you continue with Google, we get your name and email address from Google. We never see your Google password.",
     "Agent profile: your phone number, the area you cover and your description.",
     "Roommate post: your gender, occupation, township, budget, interests, hobbies, description and phone number.",
     "Security records: sign-ups, sign-in attempts and errors, with the email address and IP address involved.",
@@ -179,8 +181,8 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
           </div>
         )}
         <button className="btn" disabled={busy}>{t(busy ? "Please wait…" : signup ? "Create account" : "Sign in")}</button>
-        <p className="or">{t("or")}</p>
-        <button type="button" className="btn outline" onClick={() => setMessage("Google sign-in isn’t available yet.")}>{t("Continue with Google")}</button>
+        {/* Agents need a phone number, so they register with the form. */}
+        {!agent && <GoogleButton onError={setMessage} onDone={() => navigate("/", { replace: true })} />}
         {message && <p className="notice" role="alert">{message}</p>}
         <p className="center">
           <Link to={signup ? "/signin" : "/signup"} onClick={() => setMessage("")}>
