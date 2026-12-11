@@ -32,7 +32,7 @@ export function LangSwitch() {
 
 const footerLinks: [string, [string, string][]][] = [
   ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"]]],
-  ["For agents", [["/agent-register", "Become an agent"], ["/pricing", "Pricing"]]],
+  ["For agents", [["/agent-register", "Become an agent"], ["/pricing", "Prices for landlords"]]],
   ["Support", [["/help", "Help center"], ["/about", "About us"], ["/support", "Contact Shar Mal"], ["/privacy", "Privacy policy"]]],
 ];
 
@@ -96,6 +96,7 @@ export function Screen({ title, back, nav = true, action, children }: {
         <NavLink className="tab desktop-link" to="/about"><span>{t("About us")}</span></NavLink>
         {!user && <NavLink className="tab desktop-link" to="/agent-register"><span>{t("Agent register")}</span></NavLink>}
         {!user && <NavLink className="tab desktop-link" to="/signup"><span>{t("Customer register")}</span></NavLink>}
+        <NavLink className="tab desktop-link" to="/pricing"><span>{t("For landlords")}</span></NavLink>
         <NavLink className="tab desktop-link" to="/help"><span>{t("Help center")}</span></NavLink>
         <span className="desktop-only"><LangSwitch /></span>
         <Link className="signin desktop-only" to={user ? "/profile" : "/signin"}>

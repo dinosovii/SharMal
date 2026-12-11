@@ -99,6 +99,15 @@ export function HomePage() {
         ))}
       </nav>
 
+      <section className="free-note" aria-label={t("Free to use")}>
+        <span className="free-badge">{t("Free")}</span>
+        <div>
+          <h3>{t("Shar Mal is free to use")}</h3>
+          <p className="muted">{t("Searching, comparing and contacting agents costs you nothing.")}</p>
+          <Link to="/pricing">{t("Are you a landlord or agent? See advertising prices")} →</Link>
+        </div>
+      </section>
+
       <div className="section-head">
         <h2>{t("Popular houses")}</h2>
         <p className="muted">Places you can look at now.</p>

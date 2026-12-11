@@ -38,6 +38,27 @@ export function Assistant() {
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const end = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  // On phones the chat fills the part of the screen the keyboard leaves free.
+  useEffect(() => {
+    if (!open) return;
+    const view = window.visualViewport;
+    const fit = () => {
+      root.current?.style.setProperty("--view-top", `${view?.offsetTop ?? 0}px`);
+      root.current?.style.setProperty("--view-height", `${view?.height ?? window.innerHeight}px`);
+      end.current?.scrollIntoView({ block: "nearest" });
+    };
+    fit();
+    view?.addEventListener("resize", fit);
+    view?.addEventListener("scroll", fit);
+    document.documentElement.classList.add("chat-open");
+    return () => {
+      view?.removeEventListener("resize", fit);
+      view?.removeEventListener("scroll", fit);
+      document.documentElement.classList.remove("chat-open");
+    };
+  }, [open]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
@@ -56,7 +77,7 @@ export function Assistant() {
   }
 
   return (
-    <div className="assistant" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <div className={open ? "assistant open" : "assistant"} ref={root} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       {open && (
         <section className="chat" role="dialog" aria-label="Shar Mal assistant">
           <header>
@@ -79,7 +100,7 @@ export function Assistant() {
             <div ref={end} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(text); }}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={w.placeholder} aria-label="Your question" maxLength={300} autoFocus />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={w.placeholder} aria-label="Your question" maxLength={300} autoFocus={window.matchMedia("(pointer: fine)").matches} />
             <button className="btn" type="submit">{w.send}</button>
           </form>
         </section>
