@@ -2,7 +2,11 @@ import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData, type Listing } from "../api";
 import { useLang } from "../i18n";
-import { Badge, Empty, Icon, Picture, Row, Screen, money, typeLabel } from "../ui";
+import { ReportListing } from "./Report";
+import { lazy, Suspense } from "react";
+import { busStop } from "../busStops";
+import { PhotoCredit } from "../credits";
+import { Empty, ListingCard, ListingState, Icon, Picture, Row, Screen, money, typeLabel } from "../ui";
 
 function WithListing({ title, children }: { title: string; children: (l: Listing) => ReactNode }) {
   const { id } = useParams();
@@ -17,10 +21,33 @@ function WithListing({ title, children }: { title: string; children: (l: Listing
   );
 }
 
+// The map library is only downloaded when someone opens a map.
+const RouteMap = lazy(() => import("./RouteMap").then((m) => ({ default: m.RouteMap })));
+
 const mapsLink = (l: Listing) =>
   l.googleMapsUrl && /^https?:\/\//i.test(l.googleMapsUrl)
     ? l.googleMapsUrl
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.township.name} Township, Yangon`)}`;
+
+// Other rentals worth a look: same township first, then same type, then the closest rent. Rented ones are left out.
+function Suggestions({ current }: { current: Listing }) {
+  const { t } = useLang();
+  const { listings } = useData();
+  const score = (l: Listing) =>
+    (l.township.name === current.township.name ? 2 : 0) + (l.propertyType === current.propertyType ? 1 : 0);
+  const gap = (l: Listing) => Math.abs(l.monthlyRent - current.monthlyRent);
+  const picks = listings
+    .filter((l) => l.id !== current.id && l.status !== "RENTED")
+    .sort((a, b) => score(b) - score(a) || gap(a) - gap(b))
+    .slice(0, 3);
+  if (!picks.length) return null;
+  return (
+    <section className="suggestions">
+      <h2>{t("You may also like")}</h2>
+      <div className="grid">{picks.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
+    </section>
+  );
+}
 
 export function Details() {
   const { t } = useLang();
@@ -35,16 +62,34 @@ export function Details() {
           ["Rental conditions", l.rentalConditions || "Not provided"],
         ];
         return (
+          <>
           <div className="detail">
-            <Link to="photos" aria-label="View photos"><Picture src={l.photos[0]?.url} alt={l.title} height={206} /></Link>
+            <div>
+              <Link to="photos" aria-label="View photos"><Picture src={l.photos[0]?.url} alt={l.title} height={206} /></Link>
+              <PhotoCredit url={l.photos[0]?.url} />
+            </div>
             <div className="stack">
               <div className="card summary">
                 <h2 className="title">{l.title}</h2>
                 <p className="price">{money(l.monthlyRent)} / month</p>
                 <p className="muted">{l.township.name} · {t(typeLabel[l.propertyType])}</p>
-                <Badge status={l.status} />
+                <ListingState status={l.status} note />
                 <small className="muted">
                   Last checked · {l.lastCheckedAt ? new Date(l.lastCheckedAt).toLocaleDateString("en-GB", { dateStyle: "medium" }) : "Not provided"}
+                </small>
+              </div>
+              <div className="card movein">
+                <h3>Cost to move in</h3>
+                <dl>
+                  <div><dt>First month’s rent</dt><dd>{money(l.monthlyRent)}</dd></div>
+                  <div><dt>Deposit</dt><dd>{l.deposit != null ? money(l.deposit) : "Not provided"}</dd></div>
+                  <div className="total">
+                    <dt>{l.deposit != null ? "Total" : "Total so far"}</dt>
+                    <dd>{money(l.monthlyRent + (l.deposit ?? 0))}</dd>
+                  </div>
+                </dl>
+                <small className="muted">
+                  {l.additionalFees ? `Plus additional fees: ${l.additionalFees}` : "Other fees aren’t listed. Ask the agent before you pay."}
                 </small>
               </div>
               {l.description && <p>{l.description}</p>}
@@ -55,11 +100,15 @@ export function Details() {
                   : <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
               </div>
               <div className="card list tinted">
-                <Row to="map" icon="bus" title="Nearest bus stop" sub="View location and bus stop details" />
+                <Row to="map" icon="bus" title="Nearest bus stop" sub={l.nearestBusStop || "View location and bus stop details"} />
               </div>
               <Link className="btn" to="contact">{t("View contact details")}</Link>
+              <Link className="btn outline" to={`/compare?ids=${l.id}`}>{t("Compare with other places")}</Link>
+              <ReportListing key={l.id} id={l.id} />
             </div>
           </div>
+          <Suggestions current={l} />
+          </>
         );
       }}
     </WithListing>
@@ -77,6 +126,7 @@ export function Photos() {
         return (
           <div className="stack gallery">
             <Picture src={l.photos[index].url} alt={`${l.title}, photo ${index + 1}`} />
+            <PhotoCredit url={l.photos[index].url} />
             <div className="pager">
               <button className="round" onClick={() => move(-1)} aria-label="Previous photo"><Icon name="back" /></button>
               <span>{index + 1} / {count}</span>
@@ -99,9 +149,16 @@ export function Photos() {
 export function MapView() {
   return (
     <WithListing title="Map and bus stop">
-      {(l) => (
+      {(l) => {
+        const stop = busStop(l.nearestBusStop);
+        return (
         <div className="stack">
           <div className="card">
+            {stop ? (
+              <Suspense fallback={<div className="real-map" />}>
+                <RouteMap route={stop} stopName={l.nearestBusStop!} />
+              </Suspense>
+            ) : (
             <div className="map" role="img" aria-label="Illustrative map">
               <img src="/figma/map.svg" alt="" />
               {/* Traced along the streets in map.svg, using the same 368×156 coordinates. */}
@@ -111,17 +168,24 @@ export function MapView() {
               <span className="marker marker-pin"><Icon name="pin" /></span>
               <span className="marker marker-bus"><Icon name="bus" /></span>
             </div>
+            )}
             <h3>{l.township.name} Township</h3>
             <p className="muted">Nearest bus stop · {l.nearestBusStop || "Not provided"}</p>
-            <a className="btn outline" href={mapsLink(l)} target="_blank" rel="noreferrer">Open in maps</a>
+            {stop && <p className="walk"><Icon name="bus" size={20} /><strong>{stop.minutes} min walk</strong> · {stop.metres} m from the room</p>}
+            <a className="btn outline" href={stop?.link ?? mapsLink(l)} target="_blank" rel="noreferrer">
+              {stop ? "Open walking directions" : "Open in maps"}
+            </a>
           </div>
           <div className="card list">
-            <Row href={mapsLink(l)} icon="pin" title="Property location" sub={l.address || `${l.township.name} Township, Yangon`} />
-            <Row icon="bus" title="Nearest bus stop" sub={l.nearestBusStop || "Not provided"} />
+            <Row href={stop ? `https://www.google.com/maps/search/?api=1&query=${stop.room}` : mapsLink(l)} icon="pin" title="Room location" sub={l.address || `${l.township.name} Township, Yangon`} />
+            <Row href={stop ? `https://www.google.com/maps/search/?api=1&query=${stop.stop}` : undefined} icon="bus" title="Nearest bus stop" sub={l.nearestBusStop || "Not provided"} />
           </div>
-          <small className="muted">Illustrative map preview</small>
+          <small className="muted">
+            {stop ? "The bus stop and streets are real. This is a demo listing, so the room’s position is an example." : "Illustrative map preview"}
+          </small>
         </div>
-      )}
+        );
+      }}
     </WithListing>
   );
 }
@@ -136,7 +200,7 @@ export function Contact() {
           <div className="card summary">
             <h2 className="title">{l.title}</h2>
             <p className="muted">{l.township.name} · {money(l.monthlyRent)} / month</p>
-            <Badge status={l.status} />
+            <ListingState status={l.status} note />
           </div>
           {l.contactPhone ? (
             <div className="card empty success" role="status">

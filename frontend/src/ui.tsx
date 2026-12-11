@@ -20,6 +20,41 @@ const tabs = [
   { to: "/profile", label: "Profile", icon: "nav-profile" },
 ];
 
+export function LangSwitch() {
+  const { lang, setLang } = useLang();
+  return (
+    <button className="lang-switch" onClick={() => setLang(lang === "en" ? "my" : "en")}
+      aria-label={lang === "en" ? "Switch to Burmese" : "Switch to English"}>
+      {lang === "en" ? "မြန်မာ" : "English"}
+    </button>
+  );
+}
+
+const footerLinks: [string, [string, string][]][] = [
+  ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"]]],
+  ["For agents", [["/agent-register", "Become an agent"]]],
+  ["Support", [["/help", "Help center"], ["/about", "About us"], ["/support", "Contact Shar Mal"], ["/privacy", "Privacy policy"]]],
+];
+
+function Footer() {
+  const { t } = useLang();
+  return (
+    <footer className="footer">
+      <div className="footer-brand">
+        <Logo />
+        <p className="muted">Find rooms and apartments in Yangon by township, budget and commute.</p>
+      </div>
+      {footerLinks.map(([title, links]) => (
+        <nav key={title} aria-label={title}>
+          <h3>{title}</h3>
+          {links.map(([to, label]) => <Link key={to} to={to}>{t(label)}</Link>)}
+        </nav>
+      ))}
+      <small className="muted">© {new Date().getFullYear()} Shar Mal. Demo listings are examples, not real rentals.</small>
+    </footer>
+  );
+}
+
 export function Screen({ title, back, nav = true, action, children }: {
   title: string; back?: boolean; nav?: boolean; action?: ReactNode; children: ReactNode;
 }) {
@@ -40,23 +75,31 @@ export function Screen({ title, back, nav = true, action, children }: {
           <Link to="/" aria-label="Shar Mal home"><Logo /></Link>
         )}
         <h1>{t(title)}</h1>
-        <span className="topbar-end">{action}</span>
+        <span className="topbar-end">{action ?? (nav && <LangSwitch />)}</span>
       </header>
       {offline && <p className="notice" role="status">Can’t reach the server. Showing sample listings.</p>}
       <main>{children}</main>
+      {pathname !== "/" && <Link className="btn outline home-link" to="/">{t("Back to home")}</Link>}
+      {nav && <Footer />}
       {/* Bottom pill on phones (main screens only), top bar on desktop (every screen). */}
       <nav className={nav ? "tabbar" : "tabbar desktop-only"} aria-label="Main">
         <Link className="brand desktop-only" to="/" aria-label="Shar Mal home"><Logo /></Link>
         {tabs.map(({ to, label, icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
-            <NavLink key={to} className="tab" to={to} end={to === "/"} aria-label={t(label)}>
+            // Signed-out visitors get the registration links on desktop instead of the browsing tabs.
+            <NavLink key={to} className={!user && to !== "/" ? "tab phone-tab" : to === "/profile" ? "tab phone-tab" : "tab"} to={to} end={to === "/"} aria-label={t(label)}>
               <Icon name={active ? `${icon}-on` : icon} /><span>{t(label)}</span>
             </NavLink>
           );
         })}
+        <NavLink className="tab desktop-link" to="/about"><span>{t("About us")}</span></NavLink>
+        {!user && <NavLink className="tab desktop-link" to="/agent-register"><span>{t("Agent register")}</span></NavLink>}
+        {!user && <NavLink className="tab desktop-link" to="/signup"><span>{t("Customer register")}</span></NavLink>}
+        <NavLink className="tab desktop-link" to="/help"><span>{t("Help center")}</span></NavLink>
+        <span className="desktop-only"><LangSwitch /></span>
         <Link className="signin desktop-only" to={user ? "/profile" : "/signin"}>
-          {user ? user.name.split(" ")[0] : t("Sign in")}
+          {user ? user.name.split(" ")[0] : t("Login")}
         </Link>
       </nav>
     </div>
@@ -66,6 +109,7 @@ export function Screen({ title, back, nav = true, action, children }: {
 const badges = {
   AVAILABLE: { label: "Available", tone: "green", icon: "check" },
   PENDING_CONFIRMATION: { label: "Pending Confirmation", tone: "amber", icon: "clock" },
+  ACCEPTED: { label: "Accepted", tone: "green", icon: "check" },
   RENTED: { label: "Rented", tone: "grey", icon: "clock-grey" },
   LIMITED_LISTINGS: { label: "Limited Listings", tone: "amber", icon: "info-amber" },
   COMING_SOON: { label: "Coming Soon", tone: "grey", icon: "clock-grey" },
@@ -77,6 +121,21 @@ export function Badge({ status }: { status: keyof typeof badges }) {
   return (
     <span className={`badge ${tone}`}><i><Icon name={icon} size={20} /></i>{t(label)}</span>
   );
+}
+
+// Listings still waiting for confirmation get a gentle note (or nothing) instead of a warning label.
+export function ListingState({ status, note, checked }: { status: Listing["status"]; note?: boolean; checked?: string | null }) {
+  // The badge always comes with the date it was checked, so it isn't read as live availability.
+  if (status === "AVAILABLE") {
+    return (
+      <span className="state">
+        <Badge status="ACCEPTED" />
+        {!note && <small className="muted">{checked ? `Checked ${new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "Check date not provided"}</small>}
+      </span>
+    );
+  }
+  if (status === "RENTED") return <Badge status="RENTED" />;
+  return note ? <p className="muted">Ask the agent to confirm availability.</p> : null;
 }
 
 export const typeLabel = { ROOM: "Room", APARTMENT: "Apartment", HOUSE: "House" };
@@ -106,7 +165,10 @@ export function ListingCard({ listing, compact }: { listing: Listing; compact?: 
         <strong>{money(listing.monthlyRent)}</strong>
       </div>
       <p className="muted">{listing.township.name} · {t("per month")}</p>
-      <Badge status={listing.status} />
+      <div className="listing-foot">
+        <ListingState status={listing.status} checked={listing.lastCheckedAt} />
+        <span className="btn view">{t("View")}</span>
+      </div>
     </Link>
   );
 }
@@ -141,4 +203,11 @@ export function Empty({ title, text, action, to, icon = "search" }: {
       <Link className="btn" to={to}>{t(action)}</Link>
     </div>
   );
+}
+
+// Emoji faces as profile pictures; each device draws them in its own style (Memoji-like on Apple).
+const faces = { MALE: ["👨🏻", "👨🏽", "🧔🏻"], FEMALE: ["👩🏻", "👩🏽", "👱🏻‍♀️"], ANY: ["🧑🏻", "🧑🏽", "🧑🏼"] };
+
+export function Avatar({ id, gender = "ANY" }: { id: number; gender?: keyof typeof faces }) {
+  return <span className="avatar emoji" aria-hidden="true">{faces[gender][id % faces[gender].length]}</span>;
 }

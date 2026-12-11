@@ -6,6 +6,7 @@ export const registerSchema = z.object({
   name: z.string().trim().min(1).max(80),
   email,
   password: z.string().min(8).max(128),
+  agentPhone: z.string().trim().regex(/^\+?[0-9 -]{6,20}$/).optional(),
 });
 
 export const loginSchema = z.object({

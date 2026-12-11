@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export interface User { id: number; name: string; email: string }
+export interface User { id: number; name: string; email: string; role: "USER" | "ADMIN"; agent: "PENDING" | "APPROVED" | null }
 
 const KEY = "sharmal.token";
 
@@ -17,11 +17,14 @@ const token = {
   },
 };
 
-async function call(path: string, body?: object, method = body ? "POST" : "GET") {
+const call = (path: string, body?: object, method?: string) => request(`/api/auth/${path}`, body, method);
+
+// An API request carrying the signed-in user's token.
+export async function request(url: string, body?: object, method = body ? "POST" : "GET") {
   const saved = token.get();
   let res: Response;
   try {
-    res = await fetch(`/api/auth/${path}`, {
+    res = await fetch(url, {
       method,
       headers: {
         ...(body && { "Content-Type": "application/json" }),
@@ -44,7 +47,7 @@ async function call(path: string, body?: object, method = body ? "POST" : "GET")
 interface Auth {
   user: User | null;
   signIn(email: string, password: string, remember: boolean): Promise<void>;
-  signUp(name: string, email: string, password: string): Promise<void>;
+  signUp(name: string, email: string, password: string, agentPhone?: string): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -68,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: Auth = {
     user,
     async signIn(email, password, remember) { start(await call("login", { email, password }), remember); },
-    async signUp(name, email, password) { start(await call("register", { name, email, password }), true); },
+    async signUp(name, email, password, agentPhone) { start(await call("register", { name, email, password, agentPhone }), true); },
     async signOut() {
       await call("logout", undefined, "POST").catch(() => {});
       token.clear();

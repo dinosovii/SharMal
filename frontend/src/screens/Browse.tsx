@@ -54,42 +54,8 @@ const nextSort: Record<string, string> = { "": "low", low: "high", high: "" };
 const sorted = (list: Listing[], sort: string) =>
   sort ? [...list].sort((a, b) => (sort === "low" ? 1 : -1) * (a.monthlyRent - b.monthlyRent)) : list;
 
-export function Home() {
-  const { t } = useLang();
-  const { listings, townships, loading } = useData();
-  const [q, setQ] = useState("");
-  const navigate = useNavigate();
-  const featured = listings.find((l) => l.status === "AVAILABLE") ?? listings[0];
-
-  return (
-    <Screen title="Shar Mal">
-      <section className="hero home-hero">
-        <small>Yangon, Myanmar</small>
-        <h2>{t("Find a rental near campus or work")}</h2>
-        <p className="muted">{t("Browse homes by township, monthly budget, and commute.")}</p>
-        <Link className="btn" to="/explore">{t("Explore housing")}</Link>
-        <img className="hero-art desktop-only" src="/figma/room.png" alt="" />
-      </section>
-      <SearchBox value={q} onChange={setQ} onSubmit={() => navigate(`/explore?q=${encodeURIComponent(q)}`)} />
-      <h2>{t("Explore by township")}</h2>
-      <div className="card list home-townships">
-        {townships.map((tw) => (
-          <Row key={tw.id} to={`/townships/${encodeURIComponent(tw.name)}`} icon="pin"
-            title={tw.name} sub={`${coverageText[tw.coverage]} · Pilot township`} />
-        ))}
-        {!loading && !townships.length && <p className="muted center">No townships yet.</p>}
-      </div>
-      {featured && (
-        <>
-          <h2>{t("Featured rental")}</h2>
-          <div className="grid"><ListingCard listing={featured} compact /></div>
-        </>
-      )}
-    </Screen>
-  );
-}
-
 export function Explore() {
+  const { t } = useLang();
   const { listings } = useData();
   const [params, setParams] = useSearchParams();
   const get = (k: string) => params.get(k) ?? "";
@@ -117,6 +83,7 @@ export function Explore() {
       <SearchBox value={q} onChange={(v) => set("q", v)} />
       <Toolbar sort={sort} onSort={() => set("sort", nextSort[sort] ?? "")} filtersTo={`/filters?${params}`} />
       {chips.length > 0 && <div className="chips">{chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>}
+      <Link className="btn soft compare-link" to="/compare">{t("Compare rooms")}</Link>
       <Results listings={results} heading={township ? `${township} rentals` : "Yangon rentals"} />
     </Screen>
   );

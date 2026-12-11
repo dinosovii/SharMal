@@ -4,6 +4,10 @@ import morgan from "morgan";
 
 import listingRoutes from "./routes/listing.routes";
 import authRoutes from "./routes/auth.routes";
+import adminRoutes from "./routes/admin.routes";
+import reportRoutes from "./routes/report.routes";
+import agentRoutes from "./routes/agent.routes";
+import roommateRoutes from "./routes/roommate.routes";
 import { errorHandler } from "./middlewares/error.middleware";
 
 const app = express();
@@ -45,11 +49,24 @@ app.use("/api/auth", (req, res, next) => {
   next();
 }, authRoutes);
 
+app.use("/api/admin", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+}, adminRoutes);
+
+app.use("/api/roommates", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+}, roommateRoutes);
+
+app.use("/api/reports", reportRoutes);
+
 // Let the CDN answer repeat listing requests for 30 seconds, to take load off the server and database.
 app.use("/api", (req, res, next) => {
   if (req.method === "GET") res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
   next();
 });
+app.use("/api/agents", agentRoutes);
 app.use("/api", listingRoutes);
 
 app.use((req, res) => {
