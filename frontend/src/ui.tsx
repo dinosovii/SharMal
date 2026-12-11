@@ -11,7 +11,7 @@ export const Icon = ({ name, size = 24 }: { name: string; size?: number }) => (
 );
 
 export const Logo = ({ big }: { big?: boolean }) => (
-  <span className={big ? "logo logo-big" : "logo"}><img src="/figma/logo.png" alt="Shar Mal" /></span>
+  <span className={big ? "logo logo-big" : "logo"}><img src="/figma/logo.webp" alt="Shar Mal" /></span>
 );
 
 const tabs = [
@@ -223,6 +223,7 @@ export function Empty({ title, text, action, to, icon = "search" }: {
 // Emoji faces as profile pictures; each device draws them in its own style (Memoji-like on Apple).
 const faces = { MALE: ["👨🏻", "👨🏽", "🧔🏻"], FEMALE: ["👩🏻", "👩🏽", "👱🏻‍♀️"], ANY: ["🧑🏻", "🧑🏽", "🧑🏼"] };
 
-export function Avatar({ id, gender = "ANY" }: { id: number; gender?: keyof typeof faces }) {
+export function Avatar({ id, gender = "ANY", photo }: { id: number; gender?: keyof typeof faces; photo?: string | null }) {
+  if (photo) return <img className="avatar" src={photo} alt="" />;
   return <span className="avatar emoji" aria-hidden="true">{faces[gender][id % faces[gender].length]}</span>;
 }

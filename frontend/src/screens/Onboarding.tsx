@@ -16,8 +16,8 @@ export function Welcome() {
 
   return (
     <Link className="screen splash" to="/language" aria-label="Get started">
-      <img className="splash-bg" src="/figma/splash-bg.png" alt="" />
-      <img className="splash-room" src="/figma/room.png" alt="" />
+      <img className="splash-bg" src="/figma/splash-bg.webp" alt="" />
+      <img className="splash-room" src="/figma/room.webp" alt="" />
       <div className="splash-text">
         <h1>{t("Welcome to")}<br />Shar Mal</h1>
         <p lang="my">ရှာမယ်နဲ့စိတ်ချစွာရှာစို့</p>
