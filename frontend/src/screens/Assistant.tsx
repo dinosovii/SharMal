@@ -13,14 +13,20 @@ const words = {
     title: "Assistant",
     placeholder: "Ask a question…",
     send: "Send",
-    starters: ["Rooms under 200,000", "Places in Hlaing", "How do I find a roommate?", "What does Accepted mean?"],
+    starters: [
+      "Rooms under 200,000", "Places in Hlaing", "How do I find a roommate?", "What does Accepted mean?",
+      "Cheapest room in Kamayut", "How do I contact the agent?", "Is it safe to pay a deposit?", "How do I compare places?",
+    ],
   },
   my: {
     greeting: "မင်္ဂလာပါ။ Shar Mal အကူ ပါ။ ဘာသိချင်ပါသလဲ။",
     title: "အကူ",
     placeholder: "မေးခွန်း ရိုက်ထည့်ပါ…",
     send: "ပို့မည်",
-    starters: ["၂ သိန်းအောက် အခန်းများ", "လှိုင်မြို့နယ်က နေရာများ", "အခန်းဖော် ဘယ်လိုရှာရမလဲ", "လက်ခံပြီး ဆိုတာ ဘာလဲ"],
+    starters: [
+      "၂ သိန်းအောက် အခန်းများ", "လှိုင်မြို့နယ်က နေရာများ", "အခန်းဖော် ဘယ်လိုရှာရမလဲ", "လက်ခံပြီး ဆိုတာ ဘာလဲ",
+      "ကမာရွတ်မှာ ဈေးသက်သာတဲ့ အခန်း", "အကျိုးဆောင်ကို ဘယ်လိုဆက်သွယ်ရမလဲ", "စပေါ်ငွေ ကြိုပေးရမလား", "နေရာတွေကို ဘယ်လိုနှိုင်းယှဉ်ရမလဲ",
+    ],
   },
 };
 
@@ -36,6 +42,11 @@ export function Assistant() {
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [messages, open]);
+
+  // Four suggestions the person hasn't asked yet. They come round again once all are used.
+  const asked = new Set(messages.filter((m) => m.mine).map((m) => m.text));
+  const unused = w.starters.filter((s) => !asked.has(s));
+  const suggestions = (unused.length ? unused : w.starters).slice(0, 4);
 
   function ask(question: string) {
     const q = question.trim();
@@ -62,11 +73,9 @@ export function Assistant() {
                 ))}
               </div>
             ))}
-            {!messages.length && (
-              <div className="starters">
-                {w.starters.map((s) => <button type="button" key={s} onClick={() => ask(s)}>{s}</button>)}
-              </div>
-            )}
+            <div className="starters">
+              {suggestions.map((s) => <button type="button" key={s} onClick={() => ask(s)}>{s}</button>)}
+            </div>
             <div ref={end} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(text); }}>

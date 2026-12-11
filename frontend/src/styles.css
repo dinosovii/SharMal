@@ -585,3 +585,4 @@ html.vt .page > main, html.vt .page > .topbar { animation: none; }
 .chat form .btn { width: auto; min-height: 0; padding: 8px 18px; }
 @media (min-width: 768px) { .assistant { right: 28px; bottom: 28px; } }
 .bubble, .starters button, .chat input { line-height: 1.7; }
+.chat-log > * { flex-shrink: 0; }
