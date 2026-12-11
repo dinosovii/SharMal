@@ -45,11 +45,12 @@ export function Profile() {
 }
 
 function TextPage({ title, lead, items }: { title: string; lead: string; items: [string, string][] }) {
+  const { t } = useLang();
   return (
     <Screen title={title} back>
-      <section className="hero text-hero"><h2>{lead}</h2></section>
+      <section className="hero text-hero"><h2>{t(lead)}</h2></section>
       {items.map(([h, p]) => (
-        <div className="card" key={h}><h3>{h}</h3><p className="muted">{p}</p></div>
+        <div className="card" key={h}><h3>{t(h)}</h3><p className="muted">{t(p)}</p></div>
       ))}
     </Screen>
   );
@@ -132,6 +133,7 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const { signIn, signUp } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -155,36 +157,36 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
     <div className="screen auth">
       <div className="auth-head">
         <Link className="round" to="/profile" aria-label="Back"><Icon name="back-dark" /></Link>
-        <h1>{signup ? <>Let’s get<br />started</> : <>Welcome<br />back</>}</h1>
-        <p className="muted">{agent ? "Register as a rental agent." : signup ? "Create your Shar Mal account." : "Sign in to your Shar Mal account."}</p>
+        <h1>{signup ? t("Let’s get started") : t("Welcome back")}</h1>
+        <p className="muted">{t(agent ? "Register as a rental agent." : signup ? "Create your Shar Mal account." : "Sign in to your Shar Mal account.")}</p>
         <span className="auth-art"><img src="/figma/room.png" alt="" /></span>
       </div>
       <form className="stack auth-form" onSubmit={submit} key={agent ? "agent" : signup ? "up" : "in"}>
-        <h2 className="center">{agent ? "Agent register" : signup ? "Customer register" : "Sign in with email"}</h2>
-        {signup && <Input label="Full name" icon="user" name="name" autoComplete="name" placeholder="Enter your name" />}
-        <Input label="Email" icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
-        {agent && <Input label="Phone number" icon="phone" name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9 \-]{6,20}" placeholder="09 123 456 789" />}
-        {agent && <p className="muted">We check every agent before showing them to renters. Your name and phone number will be public once approved.</p>}
-        {agent && <p className="center"><Link to="/pricing">See agent plans and pricing</Link></p>}
-        <Input label="Password" icon="lock" name="password" type="password" minLength={signup ? 8 : undefined}
-          autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "Create a password" : "Enter your password"} />
-        {signup && <Input label="Confirm password" icon="lock" name="confirm" type="password" autoComplete="new-password" placeholder="Re-enter your password" />}
+        <h2 className="center">{t(agent ? "Agent register" : signup ? "Customer register" : "Sign in with email")}</h2>
+        {signup && <Input label={t("Full name")} icon="user" name="name" autoComplete="name" placeholder={t("Enter your name")} />}
+        <Input label={t("Email")} icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+        {agent && <Input label={t("Phone number")} icon="phone" name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9 \-]{6,20}" placeholder="09 123 456 789" />}
+        {agent && <p className="muted">{t("We check every agent before showing them to renters. Your name and phone number will be public once approved.")}</p>}
+        {agent && <p className="center"><Link to="/pricing">{t("See agent plans and pricing")}</Link></p>}
+        <Input label={t("Password")} icon="lock" name="password" type="password" minLength={signup ? 8 : undefined}
+          autoComplete={signup ? "new-password" : "current-password"} placeholder={t(signup ? "Create a password" : "Enter your password")} />
+        {signup && <Input label={t("Confirm password")} icon="lock" name="confirm" type="password" autoComplete="new-password" placeholder={t("Re-enter your password")} />}
         {!signup && (
           <div className="options">
-            <label><input type="checkbox" name="remember" /> Remember me</label>
-            <button type="button" onClick={() => setMessage("Password reset isn’t available yet.")}>Forgot password?</button>
+            <label><input type="checkbox" name="remember" /> {t("Remember me")}</label>
+            <button type="button" onClick={() => setMessage("Password reset isn’t available yet.")}>{t("Forgot password?")}</button>
           </div>
         )}
-        <button className="btn" disabled={busy}>{busy ? "Please wait…" : signup ? "Create account" : "Sign in"}</button>
-        <p className="or">or</p>
-        <button type="button" className="btn outline" onClick={() => setMessage("Google sign-in isn’t available yet.")}>Continue with Google</button>
+        <button className="btn" disabled={busy}>{t(busy ? "Please wait…" : signup ? "Create account" : "Sign in")}</button>
+        <p className="or">{t("or")}</p>
+        <button type="button" className="btn outline" onClick={() => setMessage("Google sign-in isn’t available yet.")}>{t("Continue with Google")}</button>
         {message && <p className="notice" role="alert">{message}</p>}
         <p className="center">
           <Link to={signup ? "/signin" : "/signup"} onClick={() => setMessage("")}>
-            {signup ? "Already have an account? Sign in" : "New to Shar Mal? Sign up"}
+            {signup ? <>{t("Already have an account?")} {t("Sign in")}</> : t("New to Shar Mal? Sign up")}
           </Link>
         </p>
-        <p className="center"><Link className="guest" to="/">Continue as guest</Link></p>
+        <p className="center"><Link className="guest" to="/">{t("Continue as guest")}</Link></p>
       </form>
     </div>
   );

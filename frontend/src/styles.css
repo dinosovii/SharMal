@@ -590,9 +590,72 @@ html.vt .page > main, html.vt .page > .topbar { animation: none; }
 /* Pricing */
 .plans { display: grid; gap: 14px; }
 .plan { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.plan .price { margin: 0; font-size: 22px; font-weight: 600; color: var(--brand); }
-.plan .price small { font-size: 13px; font-weight: 400; }
+.plan h3 { font-size: 18px; }
+.plan .price { align-self: stretch; margin: 0; padding: 16px 12px; border-radius: 14px; background: var(--brand); color: #fff; text-align: center; }
+.plan .price strong { display: block; font-size: 40px; line-height: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan .price span { display: block; margin-top: 2px; font-size: 15px; font-weight: 500; }
 .plan ul { margin: 0; padding-left: 18px; line-height: 1.9; }
 .plans-cta { display: flex; justify-content: center; max-width: 320px; margin: 8px auto 0; }
 .pricing-link { display: inline-block; margin-bottom: 12px; color: var(--brand); font-weight: 500; }
 @media (min-width: 768px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+
+.help-hero .btn { width: auto; margin-top: 6px; padding-inline: 24px; }
+#compare-prices { scroll-margin-top: 90px; }
+.price-table { overflow-x: auto; }
+.price-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.price-table caption { text-align: left; font-weight: 600; font-size: 17px; padding-bottom: 10px; }
+.price-table th, .price-table td { padding: 11px 8px; border-bottom: 1px solid #e1e6f2; text-align: center; vertical-align: top; }
+.price-table tbody th { text-align: left; font-weight: 500; }
+.price-table thead th { color: var(--brand); }
+.price-table tbody tr:first-child td { font-size: 16px; font-weight: 700; color: var(--brand); }
+@media (max-width: 520px) {
+  .price-table table { font-size: 12px; }
+  .price-table th, .price-table td { padding: 9px 4px; }
+}
+
+@media (max-width: 767px) {
+  html.chat-open, html.chat-open body { overflow: hidden; }
+  .chat { position: fixed; top: var(--view-top, 0px); right: 0; bottom: auto; left: 0; width: 100%; height: var(--view-height, 100dvh); border-radius: 0; animation-name: fade; overscroll-behavior: contain; }
+  .chat header { padding-top: max(12px, env(safe-area-inset-top)); }
+  .chat header button { font-size: 20px; padding: 10px; }
+  .chat-log { overscroll-behavior: contain; }
+  .chat form { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .assistant.open .chat-button { display: none; }
+  html.chat-open .tabbar { visibility: hidden; }
+}
+
+/* Says plainly that renters don't pay. */
+.free-note { display: flex; align-items: center; gap: 18px; padding: 18px 20px; border: 1px solid #bfe3cb; border-radius: 18px; background: #effaf2; }
+.free-badge { flex: none; padding: 10px 16px; border-radius: 12px; background: #17703a; color: #fff; font-size: 20px; font-weight: 700; }
+.free-note h3 { margin: 0; }
+.free-note p { margin: 2px 0 8px; }
+.free-note a { color: var(--brand); font-size: 14px; font-weight: 500; }
+.renter-note { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #bfe3cb; border-radius: 12px; background: #effaf2; color: #14522c; }
+.renter-note strong { display: block; }
+@media (max-width: 520px) { .free-note { flex-direction: column; align-items: flex-start; gap: 10px; } }
+
+/* Even spacing between lines of text. */
+.free-note { gap: 22px; padding: 24px; }
+.free-note > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.free-note h3, .free-note p { margin: 0; line-height: 1.6; }
+.free-note a { margin-top: 4px; line-height: 1.6; }
+.free-badge { min-width: 82px; padding: 14px 16px; text-align: center; }
+.help-hero:has(.renter-note) { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 28px; }
+.help-hero:has(.renter-note) > * { margin: 0; line-height: 1.6; }
+.help-hero:has(.renter-note) h2 { line-height: 1.3; }
+.renter-note { align-self: stretch; margin-bottom: 8px !important; padding: 14px 18px; }
+.renter-note strong { margin-bottom: 4px; }
+.help-hero:has(.renter-note) .btn { margin-top: 6px; }
+.plan { gap: 14px; padding: 20px; }
+.plan ul { line-height: 2; }
+.price-table { padding: 20px; }
+@media (max-width: 520px) {
+  .free-note { gap: 14px; padding: 20px; }
+  .help-hero:has(.renter-note) { padding: 20px; }
+  .price-table { padding: 14px; }
+}
+/* Burmese headings are wider than English ones, so keep them clear of the artwork on phones. */
+@media (max-width: 899px) {
+  html[lang="my"] .auth-head h1 { position: relative; z-index: 1; max-width: 60%; font-size: 25px; line-height: 1.7; }
+  html[lang="my"] .auth-head p { position: relative; z-index: 1; max-width: 60%; }
+}

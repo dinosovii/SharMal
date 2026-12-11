@@ -20,7 +20,10 @@ function Plans({ plans }: { plans: typeof promotions }) {
       {plans.map((p) => (
         <article className="card plan" key={p.name}>
           <h3>{p.name}</h3>
-          <p className="price">{p.price} {p.per && <small className="muted">{p.per}</small>}</p>
+          <p className="price">
+            <strong>{p.price.replace(" MMK", "")}</strong>
+            <span>{p.price === "Free" ? "no charge" : `MMK ${p.per}`}</span>
+          </p>
           {p.price !== "Free" && <span className="tag">Coming soon</span>}
           <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
         </article>
@@ -29,13 +32,58 @@ function Plans({ plans }: { plans: typeof promotions }) {
   );
 }
 
+// Each row: what is being compared, then Boost and Featured, or Starter, Professional and Agency.
+const promotionRows = [
+  ["Price", "5,000 MMK", "15,000 MMK"],
+  ["How long", "7 days", "30 days"],
+  ["Cost per day", "About 714 MMK", "500 MMK"],
+  ["Where it shows", "Sponsored placement", "Featured section"],
+  ["What you get back", "View statistics", "Performance report"],
+];
+const agentRows = [
+  ["Price per month", "15,000 MMK", "35,000 MMK", "75,000 MMK"],
+  ["Active listings", "10", "30", "100"],
+  ["Cost per listing", "1,500 MMK", "About 1,167 MMK", "750 MMK"],
+  ["Boosts included", "1", "5", "15"],
+  ["Analytics", "Basic", "Advanced", "Advanced"],
+  ["Staff accounts", "1", "1", "Multiple"],
+  ["Priority support", "No", "Yes", "Yes"],
+];
+
+function Compare({ title, names, rows }: { title: string; names: string[]; rows: string[][] }) {
+  return (
+    <div className="card price-table">
+      <table>
+        <caption>{title}</caption>
+        <thead>
+          <tr><td />{names.map((n) => <th key={n} scope="col">{n}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, ...values]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {values.map((v, i) => <td key={names[i]}>{v}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function Pricing() {
   return (
-    <Screen title="Pricing" back>
+    <Screen title="For landlords and agents" back>
       <section className="help-hero">
+        <p className="renter-note">
+          <strong>Looking for a home? You don’t pay anything.</strong> This page is only for people who want to advertise a property.
+        </p>
         <span className="tag">Free during the pilot</span>
-        <h2>Plans for landlords and agents</h2>
-        <p className="muted">Searching for a home is always free. These paid plans are not available yet, and we don’t take any payments.</p>
+        <h2>Advertising prices</h2>
+        <p className="muted">These paid plans are not available yet, and we don’t take any payments.</p>
+        <button type="button" className="btn" onClick={() => document.getElementById("compare-prices")?.scrollIntoView({ behavior: "smooth" })}>
+          Compare prices
+        </button>
       </section>
 
       <div className="section-head">
@@ -49,6 +97,13 @@ export function Pricing() {
         <p className="muted">For agents who manage several places.</p>
       </div>
       <Plans plans={agentPlans} />
+
+      <div className="section-head" id="compare-prices">
+        <h2>Compare prices</h2>
+        <p className="muted">See what each option costs and what you get.</p>
+      </div>
+      <Compare title="Listing promotion" names={["Boost", "Featured"]} rows={promotionRows} />
+      <Compare title="Agent plans" names={["Starter", "Professional", "Agency"]} rows={agentRows} />
 
       <p className="muted center">
         Sponsored listings will be clearly labelled. Paying never gets a listing marked “Accepted”. Prices may change before launch.
