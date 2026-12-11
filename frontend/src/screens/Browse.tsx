@@ -83,6 +83,7 @@ export function Explore() {
       <SearchBox value={q} onChange={(v) => set("q", v)} />
       <Toolbar sort={sort} onSort={() => set("sort", nextSort[sort] ?? "")} filtersTo={`/filters?${params}`} />
       {chips.length > 0 && <div className="chips">{chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>}
+      <Link className="btn soft compare-link" to="/nearby">{t("Near my uni or work")}</Link>
       <Link className="btn soft compare-link" to="/compare">{t("Compare rooms")}</Link>
       <Results listings={results} heading={township ? `${township} rentals` : "Yangon rentals"} />
     </Screen>

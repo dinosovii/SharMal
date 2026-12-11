@@ -31,7 +31,7 @@ export function LangSwitch() {
 }
 
 const footerLinks: [string, [string, string][]][] = [
-  ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"]]],
+  ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"], ["/nearby", "Near my uni or work"]]],
   ["For agents", [["/agent-register", "Become an agent"], ["/pricing", "Prices for landlords"]]],
   ["Support", [["/help", "Help center"], ["/about", "About us"], ["/support", "Contact Shar Mal"], ["/privacy", "Privacy policy"]]],
 ];

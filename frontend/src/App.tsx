@@ -13,6 +13,7 @@ import { Help } from "./screens/Help";
 import { AgentProfile, BecomeAgent } from "./screens/Agents";
 import { Assistant } from "./screens/Assistant";
 import { Pricing } from "./screens/Pricing";
+import { Nearby } from "./screens/Nearby";
 import { store } from "./i18n";
 
 export default function App() {
@@ -65,6 +66,7 @@ export default function App() {
       <Route path="/listings/:id/contact" element={<Contact />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/admin" element={<AdminGate />} />
+      <Route path="/nearby" element={<Nearby />} />
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/help" element={<Help />} />
       <Route path="/about" element={<About />} />

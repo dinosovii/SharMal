@@ -91,7 +91,8 @@ const privacy: [string, string[]][] = [
   ]],
   ["Services we rely on", [
     "Vercel hosts the website and Neon hosts the database, in Singapore or other countries outside Myanmar.",
-    "Fonts load from Google Fonts and bus stop maps from OpenFreeMap (using OpenStreetMap data). Map links you open go to Google. Each has its own privacy policy.",
+    "Near my uni or work: the place you choose, or your location if you allow it, stays on your device and is not sent to Shar Mal.",
+    "Fonts load from Google Fonts and maps from OpenFreeMap (using OpenStreetMap data). Map links you open go to Google. Each has its own privacy policy.",
   ]],
   ["Stored on your device", [
     "Your language choice and, when you sign in, a sign-in key. We don’t use advertising or tracking cookies.",
