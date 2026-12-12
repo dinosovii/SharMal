@@ -23,6 +23,47 @@ test('health, private routes and single listing behavior', async () => {
       assert.match(response.headers.get('cache-control')!, /no-store/);
       assert.equal((await response.json()).data, undefined);
     }
+    // Agent detail responses must never be publicly cached.
+    const originalAgent = prisma.user.findFirst;
+    try {
+      prisma.user.findFirst = (async () => ({
+        id: 42,
+        name: 'Test Agent',
+        agentApproved: true,
+      })) as typeof originalAgent;
+
+      const agentResponse = await fetch(base + '/api/agents/42');
+      assert.equal(agentResponse.status, 200);
+      assert.equal(
+        agentResponse.headers.get('cache-control'),
+        'private, no-store'
+      );
+      assert.equal((await agentResponse.json()).data.mine, false);
+
+      prisma.user.findFirst = (async () => ({
+        id: 42,
+        name: 'Test Agent',
+        agentApproved: false,
+      })) as typeof originalAgent;
+
+      const privateResponse = await fetch(base + '/api/agents/42');
+      assert.equal(privateResponse.status, 404);
+      assert.equal(
+        privateResponse.headers.get('cache-control'),
+        'private, no-store'
+      );
+
+      prisma.user.findFirst = (async () => null) as typeof originalAgent;
+
+      const missingResponse = await fetch(base + '/api/agents/42');
+      assert.equal(missingResponse.status, 404);
+      assert.equal(
+        missingResponse.headers.get('cache-control'),
+        'private, no-store'
+      );
+    } finally {
+      prisma.user.findFirst = originalAgent;
+    }
     const original = prisma.listing.findFirst;
     prisma.listing.findFirst = (async (args: any) => {
       assert.equal(args.where.id, 42);

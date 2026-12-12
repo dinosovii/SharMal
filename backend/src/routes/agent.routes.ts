@@ -40,6 +40,7 @@ router.get("/me", async (req, res) => {
 
 // A profile is public once approved. Before that only the agent and admins can see it.
 router.get("/:id", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
   const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
   const user = await currentUser(req);
   const agent = await prisma.user.findFirst({ where: { id, agentPhone: { not: null } }, select: profile });
