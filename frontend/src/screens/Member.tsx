@@ -29,7 +29,7 @@ const reasons: [string, string, string][] = [
   ["document", "Fits your budget", "Filter and compare by monthly rent."],
 ];
 
-function ApprovedAgents() {
+function TrustedAgents() {
   const { t } = useLang();
   const { user } = useAuth();
   const [agents, setAgents] = useState<Agent[] | null>(null);
@@ -41,7 +41,7 @@ function ApprovedAgents() {
   }, []);
   return (
     <>
-      <h2>{t("Approved agents")}</h2>
+      <h2>{t("Trusted agents")}</h2>
       {agents && !agents.length && <div className="card"><p className="muted">{t("No approved agents yet.")}</p></div>}
       <div className="grid">
         {agents?.map((a) => (
@@ -149,7 +149,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <ApprovedAgents />
+      <TrustedAgents />
     </Screen>
   );
 }
