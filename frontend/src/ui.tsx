@@ -221,7 +221,8 @@ export function Empty({ title, text, action, to, icon = "search" }: {
 // Emoji faces as profile pictures; each device draws them in its own style (Memoji-like on Apple).
 const faces = { MALE: ["👨🏻", "👨🏽", "🧔🏻"], FEMALE: ["👩🏻", "👩🏽", "👱🏻‍♀️"], ANY: ["🧑🏻", "🧑🏽", "🧑🏼"] };
 
-export function Avatar({ id, gender = "ANY", photo }: { id: number; gender?: keyof typeof faces; photo?: string | null }) {
+export function Avatar({ id, gender = "ANY", photo, agent }: { id: number; gender?: keyof typeof faces; photo?: string | null; agent?: boolean }) {
   if (photo) return <img className="avatar" src={photo} alt="" />;
+  if (agent) return <img className="avatar agent-avatar" src="/figma/agent-avatar.svg" alt="" />;
   return <span className="avatar emoji" aria-hidden="true">{faces[gender][id % faces[gender].length]}</span>;
 }

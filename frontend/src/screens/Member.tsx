@@ -46,7 +46,7 @@ function TrustedAgents() {
       <div className="grid">
         {agents?.map((a) => (
           <div className="card agent" key={a.id}>
-            <Avatar id={a.id} photo={a.agentPhoto} />
+            <Avatar id={a.id} photo={a.agentPhoto} agent />
             <h3>{a.name}</h3>
             <span className="tag green">✓ {t("Approved agent")}</span>
             {a.agentArea && <p className="muted">{a.agentArea}</p>}

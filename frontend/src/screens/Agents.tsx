@@ -28,7 +28,7 @@ export function AgentProfile() {
   return (
     <Screen title="Agent profile" back>
       <section className="card agent-profile">
-        <Avatar id={agent.id} photo={agent.agentPhoto} />
+        <Avatar id={agent.id} photo={agent.agentPhoto} agent />
         <h2>{agent.name}</h2>
         <span className={agent.agentApproved ? "tag green" : "tag"}>{agent.agentApproved ? "Approved agent" : "Waiting for approval"}</span>
         <ul className="roommate-facts">
@@ -113,7 +113,7 @@ function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
       <Link className="pricing-link" to="/pricing">See agent plans and pricing →</Link>
       <form className="card roommate-form" onSubmit={submit}>
         <div className="photo-pick">
-          <Avatar id={id} photo={shown} />
+          <Avatar id={id} photo={shown} agent />
           <label className="btn outline">
             {shown ? "Change photo" : "Add a photo"}
             <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
