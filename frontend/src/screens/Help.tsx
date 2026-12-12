@@ -9,7 +9,7 @@ export const faqs: [string, string, string][] = [
   ["Housing", "How do I find a home that fits my needs?", "Open Explore housing, then use Filters to choose a township, monthly budget and property type."],
   ["Housing", "Where can I see rent, deposit and other details?", "Press View on any listing. Details that the listing doesn’t include show as “Not provided”."],
   ["Housing", "How do I compare places?", "Open Compare rooms and pick two or three places. You’ll see them side by side with pros and cons."],
-  ["Housing", "What does “Accepted” mean?", "Shar Mal checked this listing as available on the date shown. It may have changed since, so confirm with the agent and visit before you pay anything."],
+  ["Housing", "What does “Available according to website data” mean?", "The website currently reports this listing as available. This is not a guarantee of current availability or a property inspection, so confirm with the agent and visit before you pay anything."],
   ["Housing", "How do I contact the agent?", "Open a listing and press View contact details. If there’s a phone number, you can call or send a message."],
   ["Roommates", "How do I find a roommate?", "Sign in, then open Find a roommate and filter by gender, occupation, township and budget."],
   ["Roommates", "How do I post my own request?", "Sign in, then press Post my request. You can edit or delete your post at any time."],
@@ -17,7 +17,7 @@ export const faqs: [string, string, string][] = [
   ["Accounts", "Do I need an account?", "Not to browse homes. You need an account to see roommate profiles or post your own."],
   ["Accounts", "I forgot my password. What can I do?", "Password reset isn’t available yet."],
   ["Agents", "How do I register as an agent?", "Choose Agent register and enter your details and phone number."],
-  ["Agents", "When will I appear as a trusted agent?", "After an admin checks and approves your account."],
+  ["Agents", "When will I appear as an approved agent?", "After an admin checks and approves your account."],
 ];
 
 const services = [

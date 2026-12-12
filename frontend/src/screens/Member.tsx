@@ -29,7 +29,7 @@ const reasons: [string, string, string][] = [
   ["document", "Fits your budget", "Filter and compare by monthly rent."],
 ];
 
-function TrustedAgents() {
+function ApprovedAgents() {
   const { t } = useLang();
   const { user } = useAuth();
   const [agents, setAgents] = useState<Agent[] | null>(null);
@@ -41,7 +41,7 @@ function TrustedAgents() {
   }, []);
   return (
     <>
-      <h2>{t("Trusted agents")}</h2>
+      <h2>{t("Approved agents")}</h2>
       {agents && !agents.length && <div className="card"><p className="muted">{t("No approved agents yet.")}</p></div>}
       <div className="grid">
         {agents?.map((a) => (
@@ -64,7 +64,7 @@ export function HomePage() {
   const { t } = useLang();
   const { user } = useAuth();
   const { listings, loading } = useData();
-  // Accepted listings come first.
+  // Listings marked available by the website appear first.
   const popular = listings
     .filter((l) => l.status !== "RENTED")
     .sort((a, b) => Number(b.status === "AVAILABLE") - Number(a.status === "AVAILABLE"))
@@ -113,7 +113,7 @@ export function HomePage() {
 
       <div className="section-head">
         <h2>{t("Popular houses")}</h2>
-        <p className="muted">{t("Places you can look at now.")}</p>
+        <p className="muted">{t("Public listings to explore.")}</p>
       </div>
       {loading && !popular.length && <p className="muted center" role="status">{t("Loading…")}</p>}
       <div className="grid">{popular.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
@@ -129,7 +129,7 @@ export function HomePage() {
 
       <div className="section-head">
         <h2>{t("How Shar Mal Works")}</h2>
-        <p className="muted">{t("A simple way to find a home and move in with confidence.")}</p>
+        <p className="muted">{t("A simple way to compare rental information with less uncertainty.")}</p>
       </div>
       <ol className="steps">
         {steps.map(([title, text], i) => (
@@ -149,7 +149,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <TrustedAgents />
+      <ApprovedAgents />
     </Screen>
   );
 }

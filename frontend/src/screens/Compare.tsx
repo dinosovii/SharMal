@@ -30,7 +30,7 @@ function review(l: Listing, all: Listing[]) {
   if (l.nearestBusStop) good(`Bus stop: ${l.nearestBusStop}`, 1);
   else cons.push("Bus stop not provided");
 
-  if (l.status === "AVAILABLE") good("Accepted listing", 2);
+  if (l.status === "AVAILABLE") good("Available according to website data", 2);
   else cons.push("Availability needs confirming");
 
   if (l.contactPhone) good("Phone number available", 1);
@@ -88,9 +88,9 @@ export function Compare() {
       {picked.length > 1 && (
         <>
           <section className="verdict" role="status">
-            <h2>{best ? `Best choice: ${best.listing.title}` : "It’s a close call"}</h2>
+            <h2>{best ? `Best-documented choice: ${best.listing.title}` : "It’s a close call"}</h2>
             <p>{best ? best.pros.join(" · ") : "These places score the same. Pick by location and price."}</p>
-            <small>Based only on the listed information. Visit before you pay anything.</small>
+            <small>Based only on the listed information. Availability may change. Visit before you pay anything.</small>
           </section>
 
           <div className="card compare-table">

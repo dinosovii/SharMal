@@ -51,7 +51,7 @@ function Footer() {
           {links.map(([to, label]) => <Link key={to} to={to}>{t(label)}</Link>)}
         </nav>
       ))}
-      <small className="muted">© {new Date().getFullYear()} Shar Mal. {t("Demo listings are examples, not real rentals.")}</small>
+      <small className="muted">© {new Date().getFullYear()} Shar Mal. {t("Some listings are marked demo/sample records; check each listing’s status and details.")}</small>
     </footer>
   );
 }
@@ -116,8 +116,8 @@ export function Screen({ title, back, nav = true, action, children }: {
 const badges = {
   AVAILABLE: { label: "Available", tone: "green", icon: "check" },
   PENDING_CONFIRMATION: { label: "Pending Confirmation", tone: "amber", icon: "clock" },
-  ACCEPTED: { label: "Accepted", tone: "green", icon: "check" },
-  NOT_CHECKED: { label: "Not checked yet", tone: "grey", icon: "clock-grey" },
+  ACCEPTED: { label: "Available according to website data", tone: "green", icon: "check" },
+  NOT_CHECKED: { label: "Availability needs confirmation", tone: "grey", icon: "clock-grey" },
   RENTED: { label: "Rented", tone: "grey", icon: "clock-grey" },
   LIMITED_LISTINGS: { label: "Limited Listings", tone: "amber", icon: "info-amber" },
   COMING_SOON: { label: "Coming Soon", tone: "grey", icon: "clock-grey" },
@@ -131,24 +131,22 @@ export function Badge({ status }: { status: keyof typeof badges }) {
   );
 }
 
-// Listings still waiting for confirmation get a quiet grey label instead of a warning.
 export function ListingState({ status, note, checked }: { status: Listing["status"]; note?: boolean; checked?: string | null }) {
   const { t } = useLang();
-  // The badge always comes with the date it was checked, so it isn't read as live availability.
   if (status === "AVAILABLE") {
     return (
       <span className="state">
         <Badge status="ACCEPTED" />
-        {!note && <small className="muted">{checked ? `${t("Checked")} ${new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : t("Check date not provided")}</small>}
+        {!note && <small className="muted">{checked ? `${t("Reviewed according to website data")} · ${new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : t("Availability date not provided")}</small>}
       </span>
     );
   }
   if (status === "RENTED") return <Badge status="RENTED" />;
-  if (note) return <p className="muted">{t("Ask the agent to confirm availability.")}</p>;
+  if (note) return <p className="muted">{t("Availability needs confirmation. Ask the agent before visiting.")}</p>;
   return (
     <span className="state">
       <Badge status="NOT_CHECKED" />
-      <small className="muted">{t("Ask the agent")}</small>
+      <small className="muted">{t("Availability needs confirmation")}</small>
     </span>
   );
 }

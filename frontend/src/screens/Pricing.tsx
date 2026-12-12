@@ -110,7 +110,7 @@ export function Pricing() {
       <Compare title="Agent plans" names={["Starter", "Professional", "Agency"]} rows={agentRows} />
 
       <p className="muted center">
-        {t("Sponsored listings will be clearly labelled. Paying never gets a listing marked “Accepted”. Prices may change before launch.")}
+        {t("Sponsored listings will be clearly labelled. Paying does not confirm a property or its availability. Prices may change before launch.")}
       </p>
       <Link className="btn plans-cta" to="/agent-register">{t("Register as an agent")}</Link>
     </Screen>

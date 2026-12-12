@@ -14,7 +14,7 @@ const words = {
     placeholder: "Ask a question…",
     send: "Send",
     starters: [
-      "Rooms under 200,000", "Places in Hlaing", "How do I find a roommate?", "What does Accepted mean?",
+      "Rooms under 200,000", "Places in Hlaing", "How do I find a roommate?", "What does available according to website data mean?",
       "Cheapest room in Kamayut", "How do I contact the agent?", "Is it safe to pay a deposit?", "How do I compare places?",
     ],
   },
