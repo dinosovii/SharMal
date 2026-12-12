@@ -5,8 +5,8 @@ flowchart LR
   Visitor[Visitor] --> Web["React frontend<br/>Vercel: shar-mal"]
   Member["Signed-in member, agent or admin"] --> Web
   Web -->|"/api rewrite"| API["Express API<br/>Vercel: shar-mal-api, Singapore"]
-  API --> Auth["Login and sessions<br/>(email and password)"]
-  API --> Listings["Listings"]
+  API --> Auth["Login and sessions<br/>email/password and Google"]
+  API --> Listings["Listings<br/>search, filters and detail"]
   API --> Agents["Agents<br/>approved profiles are public"]
   API --> Roommates["Roommates<br/>sign-in required"]
   API --> Admin["Admin<br/>ADMIN role: security and logs"]
@@ -16,12 +16,18 @@ flowchart LR
   Roommates --> Prisma
   Admin --> Prisma
   Prisma -->|pooled connection| DB[("Neon PostgreSQL<br/>ap-southeast-1")]
-  Migrations["Migrations at deploy"] -->|direct connection| DB
+  Migrations["Prisma migrations"] -->|direct connection| DB
   Web -->|map tiles| Maps["OpenFreeMap"]
-  Cloudinary["Cloudinary<br/>NOT connected"]
+  GitHub["GitHub Actions<br/>build, test and deploy"] --> Web
+  GitHub --> API
+  API -.-> Cloudinary["Cloudinary<br/>not integrated yet"]
   Monitor["UptimeRobot<br/>not set up yet"] -.->|"GET /api/health"| API
+  DB -.-> Backup["Database backups<br/>pending verification"]
 ```
 
-- **Database:** Neon PostgreSQL. The app connects through Neon's pooler; migrations use the direct address (`DATABASE_URL_UNPOOLED`).
-- **Photos:** listing photos are image files served by the frontend, or URLs stored on the listing. Cloudinary is not integrated: there is no code or production setting for it.
-- **Health:** `/api/health` shows that the API process is running. It does not query the database.
+- **Authentication:** email/password and Google Sign-In. Google requires a configured client ID.
+- **Database:** Neon PostgreSQL. Runtime uses the intended pooled endpoint (`DATABASE_URL`); migrations prefer `DIRECT_URL` or `DATABASE_URL_UNPOOLED`. Production settings require verification.
+- **Photos:** frontend image files or stored URLs. Cloudinary is not integrated yet.
+- **CI/CD:** GitHub Actions builds and tests both applications. Production deployment requires verification.
+- **Health:** `/api/health` checks the API process, not database connectivity. UptimeRobot is pending.
+- **Backups:** backup and restoration procedures are pending verification.
