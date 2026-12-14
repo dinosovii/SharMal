@@ -1,21 +1,82 @@
 import { GoogleButton } from "./GoogleButton";
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { request, useAuth } from "../auth";
+import { shrinkPhoto } from "../image";
 import { useLang } from "../i18n";
-import { Icon, Row, Screen } from "../ui";
+import { Avatar, Icon, Row, Screen } from "../ui";
 
 export function Profile() {
   const { t } = useLang();
-  const { user, signOut } = useAuth();
+  const { user, signOut, updateProfilePhoto, linkGoogleAccount } = useAuth();
+  const [photoError, setPhotoError] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [googleMessage, setGoogleMessage] = useState("");
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signOutBusy, setSignOutBusy] = useState(false);
+  const signOutDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (confirmSignOut && signOutDialog.current && !signOutDialog.current.open) {
+      signOutDialog.current.showModal();
+    }
+  }, [confirmSignOut]);
+
+  const selectPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoBusy(true);
+    setPhotoError("");
+    try {
+      await updateProfilePhoto(await shrinkPhoto(file));
+    } catch (error) {
+      setPhotoError((error as Error).message || "Couldn’t update your photo. Try again.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const removePhoto = async () => {
+    setPhotoBusy(true);
+    setPhotoError("");
+    try {
+      await updateProfilePhoto(null);
+    } catch (error) {
+      setPhotoError((error as Error).message || "Couldn’t remove your photo. Try again.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   return (
     <Screen title="Profile">
-      <section className="hero guest-hero">
-        <Icon name="user" />
+      <section className={`hero guest-hero profile-hero${user?.profilePhoto ? " has-profile-photo" : ""}`}>
+        {user ? <Avatar id={user.id} photo={user.profilePhoto} /> : <Icon name="user" />}
         <h2>{user ? user.name : t("Guest profile")}</h2>
         <p className="muted">{user ? user.email : "Sign in or create an account. You can keep browsing as a guest."}</p>
         {user ? (
-          <button className="btn outline" onClick={signOut}>Sign out</button>
+          <>
+            <div className="profile-photo-pick">
+              <label className="btn outline">
+                {photoBusy ? "Saving…" : user.profilePhoto ? "Change photo" : "Upload photo"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="visually-hidden"
+                  disabled={photoBusy}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = "";
+                    void selectPhoto(file);
+                  }}
+                />
+              </label>
+              {user.profilePhoto && (
+                <button type="button" className="btn outline" disabled={photoBusy} onClick={removePhoto}>Remove</button>
+              )}
+            </div>
+            {photoError && <p className="notice" role="alert">{photoError}</p>}
+            <button className="btn outline" onClick={() => setConfirmSignOut(true)}>{t("Sign out")}</button>
+          </>
         ) : (
           <div className="split">
             <Link className="btn" to="/signin">{t("Sign in")}</Link>
@@ -23,6 +84,61 @@ export function Profile() {
           </div>
         )}
       </section>
+      {user && (
+        <section className="card google-link">
+          <h2>{t(user.googleLinked ? "Google account connected" : "Connect Google")}</h2>
+          {user.googleLinked ? (
+            <p className="muted">{t("Your Google account is linked to this Shar Mal account.")}</p>
+          ) : (
+            <>
+              <p className="muted">{t("Link a Google account with the same email address. Your password and account role will stay unchanged.")}</p>
+              <GoogleButton
+                onCredential={linkGoogleAccount}
+                onDone={() => setGoogleMessage("Google account linked.")}
+                onError={setGoogleMessage}
+                showSeparator={false}
+                buttonText="continue_with"
+              />
+            </>
+          )}
+          {googleMessage && <p className="notice" role="status">{t(googleMessage)}</p>}
+        </section>
+      )}
+      {confirmSignOut && (
+        <dialog
+          ref={signOutDialog}
+          className="confirm-dialog"
+          aria-labelledby="sign-out-title"
+          aria-describedby="sign-out-description"
+          onClose={() => setConfirmSignOut(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) signOutDialog.current?.close();
+          }}
+        >
+          <h2 id="sign-out-title">{t("Sign out?")}</h2>
+          <p id="sign-out-description">{t("Are you sure you want to sign out?")}</p>
+          <div className="dialog-actions">
+            <button className="btn outline" disabled={signOutBusy} onClick={() => signOutDialog.current?.close()}>
+              {t("Cancel")}
+            </button>
+            <button
+              className="btn"
+              disabled={signOutBusy}
+              onClick={async () => {
+                setSignOutBusy(true);
+                try {
+                  await signOut();
+                } finally {
+                  signOutDialog.current?.close();
+                  setSignOutBusy(false);
+                }
+              }}
+            >
+              {t(signOutBusy ? "Signing out…" : "Sign out")}
+            </button>
+          </div>
+        </dialog>
+      )}
       <div className="card list"><Row to="/language" icon="document" title={t("Language")} sub="English / Burmese" /></div>
       {user && (
         <div className="card list">
@@ -74,7 +190,7 @@ export const Support = () => (
 
 const privacy: [string, string[]][] = [
   ["Information we collect", [
-    "Account: your name, email address and password. Passwords are stored only in scrambled (hashed) form.",
+    "Account: your name, email address, profile photo if added, and password. Passwords are stored only in scrambled (hashed) form.",
     "If you continue with Google, we get your name and email address from Google. We never see your Google password.",
     "Agent profile: your phone number, the area you cover, your description and your photo if you add one.",
     "Roommate post: your gender, occupation, township, budget, interests, hobbies, description and phone number.",
@@ -132,10 +248,33 @@ function Input({ label, icon, ...props }: { label: string; icon: string } & Reac
   );
 }
 
+function PasswordInput({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const { t } = useLang();
+  const [visible, setVisible] = useState(false);
+  return (
+    <label className="label">{label}
+      <span className="field tinted">
+        <Icon name="lock" />
+        <i className="divider" />
+        <input required {...props} type={visible ? "text" : "password"} />
+        <button
+          type="button"
+          className="password-toggle"
+          aria-label={t(visible ? "Hide password" : "Show password")}
+          aria-pressed={visible}
+          onClick={() => setVisible((shown) => !shown)}
+        >
+          {t(visible ? "Hide" : "Show")}
+        </button>
+      </span>
+    </label>
+  );
+}
+
 function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, signInWithGoogle } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
 
@@ -171,18 +310,25 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
         {agent && <Input label={t("Phone number")} icon="phone" name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9 \-]{6,20}" placeholder="09 123 456 789" />}
         {agent && <p className="muted">{t("We check every agent before showing them to renters. Your name and phone number will be public once approved.")}</p>}
         {agent && <p className="center"><Link to="/pricing">{t("See agent plans and pricing")}</Link></p>}
-        <Input label={t("Password")} icon="lock" name="password" type="password" minLength={signup ? 8 : undefined}
+        <PasswordInput label={t("Password")} name="password" minLength={signup ? 8 : undefined}
           autoComplete={signup ? "new-password" : "current-password"} placeholder={t(signup ? "Create a password" : "Enter your password")} />
-        {signup && <Input label={t("Confirm password")} icon="lock" name="confirm" type="password" autoComplete="new-password" placeholder={t("Re-enter your password")} />}
+        {signup && <PasswordInput label={t("Confirm password")} name="confirm" autoComplete="new-password" placeholder={t("Re-enter your password")} />}
         {!signup && (
           <div className="options">
             <label><input type="checkbox" name="remember" /> {t("Remember me")}</label>
-            <button type="button" onClick={() => setMessage("Password reset isn’t available yet.")}>{t("Forgot password?")}</button>
+            <Link to="/forgot-password">{t("Forgot password?")}</Link>
           </div>
         )}
         <button className="btn" disabled={busy}>{t(busy ? "Please wait…" : signup ? "Create account" : "Sign in")}</button>
         {/* Agents need a phone number, so they register with the form. */}
-        {!agent && <GoogleButton onError={setMessage} onDone={() => navigate("/", { replace: true })} />}
+        {!agent && (
+          <GoogleButton
+            onCredential={signInWithGoogle}
+            onError={setMessage}
+            onDone={() => navigate("/", { replace: true })}
+            buttonText={signup ? "signup_with" : "continue_with"}
+          />
+        )}
         {message && <p className="notice" role="alert">{message}</p>}
         <p className="center">
           <Link to={signup ? "/signin" : "/signup"} onClick={() => setMessage("")}>
@@ -198,3 +344,108 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
 export const SignIn = () => <Auth />;
 export const SignUp = () => <Auth signup />;
 export const AgentSignUp = () => <Auth signup agent />;
+
+export function ForgotPassword() {
+  const { t } = useLang();
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await request("/api/auth/password-reset", { email });
+      setMessage(result.message);
+    } catch (error) {
+      setMessage((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="screen auth">
+      <div className="auth-head">
+        <Link className="round" to="/signin" aria-label="Back"><Icon name="back-dark" /></Link>
+        <h1>{t("Forgot password?")}</h1>
+        <p className="muted">{t("Enter the email address linked to your account.")}</p>
+        <span className="auth-art"><img src="/figma/room.webp" alt="" /></span>
+      </div>
+      <form className="stack auth-form" onSubmit={submit}>
+        <h2 className="center">{t("Reset your password")}</h2>
+        <Input label={t("Email")} icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com"
+          value={email} onChange={(event) => setEmail(event.target.value)} />
+        <button className="btn" disabled={busy}>{t(busy ? "Please wait…" : "Send reset link")}</button>
+        {message && <p className="notice" role="status">{t(message)}</p>}
+        <p className="center"><Link to="/signin">{t("Back to sign in")}</Link></p>
+      </form>
+    </div>
+  );
+}
+
+export function ResetPassword() {
+  const { t } = useLang();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token") ?? "";
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get("password") ?? "");
+    if (password !== data.get("confirm")) {
+      setMessage("Passwords don’t match.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      await request("/api/auth/password-reset/confirm", { token, password });
+      setDone(true);
+    } catch (error) {
+      setMessage((error as { status?: number }).status === 400
+        ? "This reset link is invalid or has expired."
+        : (error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="screen auth">
+      <div className="auth-head">
+        <Link className="round" to="/signin" aria-label="Back"><Icon name="back-dark" /></Link>
+        <h1>{t("Reset your password")}</h1>
+        <p className="muted">{t("Choose a new password for your account.")}</p>
+        <span className="auth-art"><img src="/figma/room.webp" alt="" /></span>
+      </div>
+      <div className="stack auth-form">
+        {done ? (
+          <>
+            <h2 className="center">{t("Password updated")}</h2>
+            <p className="notice" role="status">{t("You can now sign in with your new password.")}</p>
+            <Link className="btn" to="/signin">{t("Sign in")}</Link>
+          </>
+        ) : token ? (
+          <form className="stack" onSubmit={submit}>
+            <PasswordInput label={t("New password")} name="password" minLength={8} maxLength={128}
+              autoComplete="new-password" placeholder={t("Create a password")} />
+            <PasswordInput label={t("Confirm password")} name="confirm" minLength={8} maxLength={128}
+              autoComplete="new-password" placeholder={t("Re-enter your password")} />
+            <button className="btn" disabled={busy}>{t(busy ? "Please wait…" : "Save new password")}</button>
+            {message && <p className="notice" role="alert">{t(message)}</p>}
+          </form>
+        ) : (
+          <>
+            <p className="notice" role="alert">{t("This reset link is invalid or has expired.")}</p>
+            <Link className="btn" to="/forgot-password">{t("Request another reset link")}</Link>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

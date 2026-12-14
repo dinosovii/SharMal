@@ -5,7 +5,7 @@ import { listingPath } from "./paths";
 import { Welcome, Language } from "./screens/Onboarding";
 import { Explore, Filters, Townships, TownshipListings } from "./screens/Browse";
 import { Details, Photos, MapView, Contact } from "./screens/Property";
-import { Profile, About, Support, Privacy, SignIn, SignUp } from "./screens/Account";
+import { Profile, About, Support, Privacy, SignIn, SignUp, ForgotPassword, ResetPassword } from "./screens/Account";
 import { AdminGate } from "./screens/AdminGate";
 import { HomePage } from "./screens/Member";
 import { Compare } from "./screens/Compare";
@@ -83,6 +83,8 @@ export default function App() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/signin" element={<SignIn />} />
       <Route path="/signup" element={<SignUp />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </div>

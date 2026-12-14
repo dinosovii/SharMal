@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export interface User { id: number; name: string; email: string; role: "USER" | "ADMIN"; agent: "PENDING" | "APPROVED" | null }
+export interface User { id: number; name: string; email: string; role: "USER" | "ADMIN"; agent: "PENDING" | "APPROVED" | null; profilePhoto: string | null; googleLinked: boolean }
 
 const KEY = "sharmal.token";
 
@@ -51,6 +51,8 @@ interface Auth {
   signIn(email: string, password: string, remember: boolean): Promise<void>;
   signUp(name: string, email: string, password: string, agentPhone?: string): Promise<void>;
   signInWithGoogle(credential: string): Promise<void>;
+  linkGoogleAccount(credential: string): Promise<void>;
+  updateProfilePhoto(photo: string | null): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -80,6 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signIn(email, password, remember) { start(await call("login", { email, password }), remember); },
     async signUp(name, email, password, agentPhone) { start(await call("register", { name, email, password, agentPhone }), true); },
     async signInWithGoogle(credential) { start(await call("google", { credential }), true); },
+    async linkGoogleAccount(credential) { setUser(await call("google/link", { credential })); },
+    async updateProfilePhoto(photo) { setUser(await call("me/photo", { profilePhoto: photo }, "PUT")); },
     async signOut() {
       await call("logout", undefined, "POST").catch(() => {});
       token.clear();

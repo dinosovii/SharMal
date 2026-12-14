@@ -7,8 +7,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
+      strictPort: true,
       // Requests to /api are forwarded to the backend.
-      proxy: { "/api": env.API_URL || "http://localhost:5055" },
+      proxy: { "/api": process.env.API_URL || env.API_URL || "http://127.0.0.1:5055" },
     },
   };
 });
