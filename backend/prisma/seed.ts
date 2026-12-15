@@ -7,9 +7,15 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
+  const databaseUrl = new URL(process.env.DATABASE_URL ?? "");
+
+  if (!["localhost", "127.0.0.1"].includes(databaseUrl.hostname)) {
+    throw new Error("Demo seeding is allowed only on the local database.");
+  }
+
   const kamayut = await prisma.township.upsert({
     where: { name: "Kamayut" },
-    update: { coverage: "AVAILABLE" },
+    update: {},
     create: {
       name: "Kamayut",
       coverage: "AVAILABLE",
@@ -18,7 +24,7 @@ async function main() {
 
   const hlaing = await prisma.township.upsert({
     where: { name: "Hlaing" },
-    update: { coverage: "AVAILABLE" },
+    update: {},
     create: {
       name: "Hlaing",
       coverage: "AVAILABLE",
@@ -167,7 +173,13 @@ async function main() {
   };
   // Swap out the earlier exterior shots for the room photos.
   for (const [from, to] of [["student-room", "room-bedroom"], ["small-apartment", "room-compact"], ["two-bedroom", "room-condo"], ["budget-room", "room-hall"], ["family-house", "room-living"]]) {
-    await prisma.photo.updateMany({ where: { url: `/demo/${from}.jpg` }, data: { url: `/demo/${to}.jpg` } });
+    await prisma.photo.updateMany({
+      where: {
+        url: `/demo/${from}.jpg`,
+        listing: { isSample: true },
+      },
+      data: { url: `/demo/${to}.jpg` },
+    });
   }
   for (const [title, url] of Object.entries(photos)) {
     const listing = await prisma.listing.findFirst({ where: { title, isSample: true }, include: { photos: true } });
