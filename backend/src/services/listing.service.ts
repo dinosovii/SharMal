@@ -28,7 +28,9 @@ function toPublicListing(
 export async function getListings(
   filters: ListingFilters
 ) {
-  const where: Prisma.ListingWhereInput = {};
+  const where: Prisma.ListingWhereInput = {
+    deletedAt: null,
+  };
 
   if (process.env.SHOW_SAMPLE_LISTINGS !== "true") {
     where.isSample = false;
@@ -81,6 +83,7 @@ export async function getListingById(id: number) {
   const listing = await prisma.listing.findFirst({
     where: {
       id,
+      deletedAt: null,
       ...(process.env.SHOW_SAMPLE_LISTINGS !== "true"
         ? { isSample: false }
         : {}),

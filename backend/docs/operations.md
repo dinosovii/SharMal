@@ -18,3 +18,9 @@ After deployment, create an HTTPS monitor named Shar Mal API with URL https://sh
 - Admin endpoints still require ADMIN role.
 
 Run backend npm run build and npm test, plus frontend npm run build. Use Node 22 as required by backend/package.json. Deploy the repo's backend and frontend roots, then repeat checks against production.
+
+## Listing soft delete
+- DELETE `/api/admin/listings/:id` — hide a listing.
+- POST `/api/admin/listings/:id/restore` — restore a listing.
+- GET `/api/admin/listings/deleted` — view deleted listings.
+Admin only. Photos and reports are preserved. Deleted listings are excluded from public APIs and active listing counts.
