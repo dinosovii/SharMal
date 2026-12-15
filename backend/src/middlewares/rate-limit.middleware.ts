@@ -2,11 +2,24 @@ import { createHash } from "node:crypto";
 import { NextFunction, Request, Response } from "express";
 import prisma from "../config/prisma";
 import { logEvent } from "../services/event.service";
+import { isLocalDemoMode } from "../services/local-demo.service";
 
 const WINDOW_MS = 15 * 60 * 1000;
+const localHits = new Map<string, { count: number; resetAt: number }>();
 
 // Counts one attempt and returns the total in the current window, in a single atomic query.
 async function hit(value: string) {
+  if (isLocalDemoMode()) {
+    const now = Date.now();
+    const current = localHits.get(value);
+    if (!current || current.resetAt <= now) {
+      localHits.set(value, { count: 1, resetAt: now + WINDOW_MS });
+      return 1;
+    }
+    current.count += 1;
+    return current.count;
+  }
+
   const key = createHash("sha256").update(value).digest("hex");
   const resetAt = new Date(Date.now() + WINDOW_MS);
   const now = new Date();
@@ -38,6 +51,17 @@ export async function limitSignIn(req: Request, res: Response, next: NextFunctio
 export async function limitByAddress(req: Request, res: Response, next: NextFunction) {
   if ((await hit(`ip:${req.ip}`)) > 100) {
     res.status(429).json({ success: false, message: "Too many attempts. Try again later." });
+    return;
+  }
+  next();
+}
+
+// Bound model usage per visitor to limit abuse and unexpected API costs.
+export async function limitAssistant(req: Request, res: Response, next: NextFunction) {
+  const address = req.ip || req.socket.remoteAddress || "local";
+  const count = await hit(`assistant:${address}`);
+  if (count > 20) {
+    res.status(429).json({ success: false, message: "Too many assistant requests. Try again later." });
     return;
   }
   next();

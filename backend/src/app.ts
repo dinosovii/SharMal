@@ -8,6 +8,7 @@ import adminRoutes from "./routes/admin.routes";
 import reportRoutes from "./routes/report.routes";
 import agentRoutes from "./routes/agent.routes";
 import roommateRoutes from "./routes/roommate.routes";
+import assistantRoutes from "./routes/assistant.routes";
 import { errorHandler } from "./middlewares/error.middleware";
 
 const app = express();
@@ -35,6 +36,8 @@ app.use(
 
 // An agent profile carries a photo, so it may be larger than other requests.
 app.use("/api/agents/me", express.json({ limit: "120kb" }));
+app.use("/api/auth/me/photo", express.json({ limit: "120kb" }));
+app.use("/api/assistant", express.json({ limit: "24kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(morgan("dev"));
 
@@ -63,6 +66,11 @@ app.use("/api/roommates", (req, res, next) => {
 }, roommateRoutes);
 
 app.use("/api/reports", reportRoutes);
+
+app.use("/api/assistant", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+}, assistantRoutes);
 
 // Let the CDN answer repeat listing requests for 30 seconds, to take load off the server and database.
 app.use("/api", (req, res, next) => {

@@ -90,6 +90,7 @@ model User {
   name         String
   email        String    @unique
   passwordHash String
+  googleId     String?   @unique
   role         Role      @default(USER)
   // Set only for agent accounts. Agents are listed publicly once an admin approves them.
   agentPhone    String?
@@ -98,8 +99,10 @@ model User {
   agentAbout    String?
   // A small JPEG as a data URL. The website shrinks it before upload.
   agentPhoto    String?
+  profilePhoto  String?
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  passwordResetTokens PasswordResetToken[]
   roommatePost RoommatePost?
 }
 
@@ -108,6 +111,16 @@ model Session {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  tokenHash String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
   @@index([userId])
 }
