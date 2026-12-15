@@ -6,3 +6,6 @@ dist/
 *.log
 coverage/
 ._*
+backups/
+*.dump
+*.backup
