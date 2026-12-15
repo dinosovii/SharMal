@@ -33,7 +33,7 @@ router.get("/overview", requireAdmin, async (req, res) => {
     prisma.event.groupBy({ by: ["type"], where: { createdAt: { gte: day } }, _count: { _all: true } }),
     prisma.event.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
     prisma.user.count(),
-    prisma.listing.count(),
+    prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.findMany({
       where: { agentPhone: { not: null } },
       select: { id: true, name: true, email: true, agentPhone: true, agentApproved: true },
@@ -75,6 +75,38 @@ router.post("/reports/:id/resolve", requireAdmin, async (req, res) => {
   const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
   const { count } = await prisma.report.updateMany({ where: { id }, data: { resolvedAt: new Date() } });
   res.status(count ? 200 : 404).json({ success: count > 0, data: null });
+});
+
+router.get("/listings/deleted", requireAdmin, async (req, res) => {
+  const listings = await prisma.listing.findMany({
+    where: { deletedAt: { not: null } },
+    include: { township: true, photos: true },
+    orderBy: { deletedAt: "desc" },
+  });
+
+  res.status(200).json({ success: true, data: listings });
+});
+
+router.delete("/listings/:id", requireAdmin, async (req, res) => {
+  const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
+
+  const { count } = await prisma.listing.updateMany({
+    where: { id, deletedAt: null },
+    data: { deletedAt: new Date() },
+  });
+
+  res.status(count ? 200 : 404).json({ success: count > 0 });
+});
+
+router.post("/listings/:id/restore", requireAdmin, async (req, res) => {
+  const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
+
+  const { count } = await prisma.listing.updateMany({
+    where: { id, deletedAt: { not: null } },
+    data: { deletedAt: null },
+  });
+
+  res.status(count ? 200 : 404).json({ success: count > 0 });
 });
 
 export default router;

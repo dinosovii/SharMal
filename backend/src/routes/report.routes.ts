@@ -20,7 +20,10 @@ router.post("/", async (req, res) => {
   if (recent >= 5) {
     return void res.status(429).json({ success: false, message: "Too many reports. Try again later." });
   }
-  if (!(await prisma.listing.findUnique({ where: { id: data.listingId }, select: { id: true } }))) {
+  if (!(await prisma.listing.findFirst({
+    where: { id: data.listingId, deletedAt: null },
+    select: { id: true },
+  }))) {
     return void res.status(404).json({ success: false, message: "Listing not found." });
   }
   await prisma.report.create({ data: { ...data, ip } });

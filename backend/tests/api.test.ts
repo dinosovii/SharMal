@@ -68,11 +68,13 @@ test('health, private routes and single listing behavior', async () => {
     prisma.listing.findFirst = (async (args: any) => {
       assert.equal(args.where.id, 42);
       assert.equal(args.where.isSample, false);
+      assert.equal(args.where.deletedAt, null);
       return { id: 42, contactConsent: false, contactPhone: 'private' };
     }) as typeof original;
     try {
       const response = await fetch(base + '/api/listings/42');
       assert.equal(response.status, 200);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
       const body = await response.json();
       assert.equal(body.data.id, 42);
       assert.equal(body.data.contactPhone, null);

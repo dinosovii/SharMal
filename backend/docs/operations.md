@@ -44,3 +44,9 @@ Production Neon backups, secure storage and retention are pending.
 
 ## Auth cleanup
 Run `npm run cleanup` from the backend directory to remove expired sessions and rate-limit records. Active records and existing rate limits remain unchanged. Scheduled execution is pending.
+
+## Listing soft delete
+- DELETE `/api/admin/listings/:id` — hide a listing.
+- POST `/api/admin/listings/:id/restore` — restore a listing.
+- GET `/api/admin/listings/deleted` — view deleted listings.
+Admin only. Photos and reports are preserved. Deleted listings are excluded from public APIs and active listing counts.

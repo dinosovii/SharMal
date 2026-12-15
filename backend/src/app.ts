@@ -78,6 +78,13 @@ app.use("/api", (req, res, next) => {
   next();
 });
 app.use("/api/agents", agentRoutes);
+
+// Listing changes must be reflected immediately.
+app.use("/api/listings", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
 app.use("/api", listingRoutes);
 
 app.use((req, res) => {
