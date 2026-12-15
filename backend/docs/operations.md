@@ -18,3 +18,6 @@ After deployment, create an HTTPS monitor named Shar Mal API with URL https://sh
 - Admin endpoints still require ADMIN role.
 
 Run backend npm run build and npm test, plus frontend npm run build. Use Node 22 as required by backend/package.json. Deploy the repo's backend and frontend roots, then repeat checks against production.
+
+## Auth cleanup
+Run `npm run cleanup` from the backend directory to remove expired sessions and rate-limit records. Active records and existing rate limits remain unchanged. Scheduled execution is pending.
