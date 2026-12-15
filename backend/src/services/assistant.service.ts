@@ -39,6 +39,7 @@ export async function answerAssistant(messages: AssistantTurn[]) {
     ? getLocalDemoAssistantListings()
     : await prisma.listing.findMany({
     where: {
+      deletedAt: null,
       ...(process.env.SHOW_SAMPLE_LISTINGS === "true" ? {} : { isSample: false }),
       status: { not: "RENTED" },
     },
