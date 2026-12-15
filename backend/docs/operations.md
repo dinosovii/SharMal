@@ -41,3 +41,6 @@ With Docker running, execute from the backend directory:
 Replace `<backup-file>` with the actual filename. Backups are stored in `backend/backups` and excluded from Git. Restore recreates only `sharmal_restore_test`. All 10 tables were recovered and checked record counts matched.
 
 Production Neon backups, secure storage and retention are pending.
+
+## Auth cleanup
+Run `npm run cleanup` from the backend directory to remove expired sessions and rate-limit records. Active records and existing rate limits remain unchanged. Scheduled execution is pending.

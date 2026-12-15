@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "seed": "tsx prisma/seed.ts",
     "deploy:db": "prisma generate && prisma migrate deploy",
-    "make-admin": "tsx scripts/make-admin.ts"
+    "make-admin": "tsx scripts/make-admin.ts",
+    "cleanup": "tsx scripts/cleanup.ts"
   },
   "keywords": [],
   "author": "",
