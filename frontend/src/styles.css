@@ -599,7 +599,13 @@ html.vt .page > main, html.vt .page > .topbar { animation: none; }
 .assistant { position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 1200; view-transition-name: assistant; }
 .chat-button { display: grid; place-items: center; width: 60px; height: 60px; padding: 6px; border: 2px solid #1748b8; border-radius: 50%; background: #fff; box-shadow: 0 8px 24px #0a172e33; cursor: pointer; transition: transform .15s; }
 .chat-button:hover { transform: scale(1.06); }
-.chat-button img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.12); mix-blend-mode: multiply; }
+/* The launcher can be dragged. touch-action keeps a drag from scrolling the page. */
+.chat-button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.assistant.dragging .chat-button { cursor: grabbing; transform: scale(1.06); }
+.assistant.placed { transition: left .2s ease, top .2s ease; }
+.assistant.dragging { transition: none; }
+@media (prefers-reduced-motion: reduce) { .assistant.placed { transition: none; } }
+.chat-button img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.12); mix-blend-mode: multiply; pointer-events: none; -webkit-user-drag: none; }
 .chat { position: absolute; right: 0; bottom: 72px; display: flex; flex-direction: column; width: min(360px, calc(100vw - 32px)); height: min(500px, calc(100dvh - 190px)); border-radius: 20px; background: #fff; box-shadow: 0 18px 50px #0a172e3d; overflow: hidden; animation: enter .25s ease backwards; }
 .chat header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e6e9f2; }
 .chat header img { width: 32px; height: 32px; }
@@ -614,7 +620,12 @@ html.vt .page > main, html.vt .page > .topbar { animation: none; }
 .chat form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e6e9f2; }
 .chat input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #cdd4e4; border-radius: 999px; font: inherit; font-size: 16px; }
 .chat form .btn { width: auto; min-height: 0; padding: 8px 18px; }
-@media (min-width: 768px) { .assistant { right: 28px; bottom: 28px; } }
+@media (min-width: 768px) {
+  .assistant { right: 28px; bottom: 28px; }
+  /* Open the chat towards the middle of the screen, whichever side the launcher is on. */
+  .assistant.left .chat { left: 0; right: auto; }
+  .assistant.below .chat { top: 72px; bottom: auto; }
+}
 .bubble, .starters button, .chat input { line-height: 1.7; }
 .chat-log > * { flex-shrink: 0; }
 
