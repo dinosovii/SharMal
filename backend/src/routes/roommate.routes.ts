@@ -16,12 +16,13 @@ const postSchema = z.object({
   interests: z.array(z.string().trim().min(1).max(30)).max(10),
   hobbies: z.array(z.string().trim().min(1).max(30)).max(10),
   phone: z.string().trim().regex(/^\+?[0-9 -]{6,20}$/),
+  phoneConsent: z.boolean().default(false),
 });
 
 const currentUser = (req: Request) => getUser(req.headers.authorization?.replace(/^Bearer /, "") ?? "");
 const signInFirst = (res: Response) => res.status(401).json({ success: false, message: "Sign in first." });
 
-// Names, gender and contact details require sign-in.
+// Profiles require sign-in; phone sharing requires consent.
 router.get("/", async (req, res) => {
   const user = await currentUser(req);
   if (!user) return void signInFirst(res);
@@ -35,7 +36,7 @@ router.get("/", async (req, res) => {
     data: posts.map(({ user: author, userId, phone, ...post }) => ({
       ...post,
       name: author.name,
-      phone: user ? phone : null,
+      phone: userId === user.id || post.phoneConsent ? phone : null,
       mine: userId === user?.id,
     })),
   });

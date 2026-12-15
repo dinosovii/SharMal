@@ -193,16 +193,16 @@ test('local demo mode supports account registration, login and logout without Po
   }) as typeof originalQueryRaw;
   prisma.user.create = (async () => {
     throw new Error('Demo mode registration must not query PostgreSQL');
-  }) as typeof originalUserCreate;
+  }) as unknown as typeof originalUserCreate;
   prisma.user.update = (async () => {
     throw new Error('Demo mode photo updates must not query PostgreSQL');
-  }) as typeof originalUserUpdate;
+  }) as unknown as typeof originalUserUpdate;
   prisma.session.create = (async () => {
     throw new Error('Demo mode sessions must not query PostgreSQL');
-  }) as typeof originalSessionCreate;
+  }) as unknown as typeof originalSessionCreate;
   prisma.session.findUnique = (async () => {
     throw new Error('Demo mode sessions must not query PostgreSQL');
-  }) as typeof originalSessionFindUnique;
+  }) as unknown as typeof originalSessionFindUnique;
   prisma.event.create = (async () => {
     throw new Error('Demo mode events must not query PostgreSQL');
   }) as typeof originalEventCreate;
@@ -267,10 +267,16 @@ test('local demo mode supports account registration, login and logout without Po
       body: JSON.stringify({ email: 'demo-user@example.com' }),
     });
     assert.equal(resetRequest.status, 200);
-    assert.ok(resendPayload);
-    assert.equal(resendPayload.from, 'Shar Mal <test@example.com>');
-    assert.deepEqual(resendPayload.to, ['demo-user@example.com']);
-    const resetUrl = resendPayload.text.match(/https?:\/\/\S+/)?.[0];
+    const payload = resendPayload as {
+      from: string;
+      to: string[];
+      text: string;
+    } | undefined;
+
+    assert.ok(payload);
+    assert.equal(payload.from, 'Shar Mal <test@example.com>');
+    assert.deepEqual(payload.to, ['demo-user@example.com']);
+    const resetUrl = payload.text.match(/https?:\/\/\S+/)?.[0];
     assert.ok(resetUrl);
     const resetToken = new URL(resetUrl).searchParams.get('token');
     assert.ok(resetToken);
@@ -394,6 +400,7 @@ test('assistant uses public listings, validates Gemini links, and limits model c
   prisma.$queryRaw = (async () => [{ count: hitCount }]) as typeof originalQueryRaw;
   prisma.listing.findMany = (async (args: any) => {
     assert.equal(args.where.isSample, false);
+    assert.equal(args.where.deletedAt, null);
     assert.equal(args.where.status.not, 'RENTED');
     assert.equal(args.select.contactPhone, undefined);
     return [{
@@ -411,7 +418,7 @@ test('assistant uses public listings, validates Gemini links, and limits model c
       informationStatus: 'UNCONFIRMED',
       lastCheckedAt: null,
     }];
-  }) as typeof originalFindMany;
+  }) as unknown as typeof originalFindMany;
   globalThis.fetch = async (input, init) => {
     if (String(input).startsWith(base)) return originalFetch(input, init);
     providerCalls++;

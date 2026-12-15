@@ -157,8 +157,9 @@ model RoommatePost {
   occupation String   @default("Other")
   interests  String[] @default([])
   hobbies    String[] @default([])
-  phone     String
-  createdAt DateTime @default(now())
+  phone        String
+  phoneConsent Boolean  @default(false)
+  createdAt    DateTime @default(now())
 }
 
 // A visitor flagging a wrong or misleading listing. Admins resolve them.

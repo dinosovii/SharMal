@@ -50,3 +50,6 @@ Run `npm run cleanup` from the backend directory to remove expired sessions and 
 - POST `/api/admin/listings/:id/restore` — restore a listing.
 - GET `/api/admin/listings/deleted` — view deleted listings.
 Admin only. Photos and reports are preserved. Deleted listings are excluded from public APIs and active listing counts.
+
+## Roommate phone privacy
+Phone numbers are hidden from other members by default. Owners can see their own number and enable sharing through `phoneConsent`. Roommate posts still require sign-in.
