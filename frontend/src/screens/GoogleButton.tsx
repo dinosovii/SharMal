@@ -1,7 +1,8 @@
-// "Continue with Google". Shows nothing unless the server has a Google client ID.
 import { useEffect, useRef, useState } from "react";
-import { request, useAuth } from "../auth";
+import { request } from "../auth";
 import { useLang } from "../i18n";
+
+type GoogleButtonText = "continue_with" | "signup_with";
 
 interface GoogleId {
   initialize(options: { client_id: string; callback: (r: { credential: string }) => void }): void;
@@ -25,33 +26,73 @@ const loadScript = () =>
     document.head.append(el);
   }));
 
-// Google allows initialize() only once per page, so it hands the credential to whichever button is showing.
 let initializedFor = "";
 let onCredential: (credential: string) => void = () => {};
 
-export function GoogleButton({ onDone, onError }: { onDone: () => void; onError: (message: string) => void }) {
-  const { signInWithGoogle } = useAuth();
+export function GoogleButton({
+  onCredential: authenticate,
+  onDone,
+  onError,
+  showSeparator = true,
+  buttonText = "continue_with",
+}: {
+  onCredential: (credential: string) => Promise<void>;
+  onDone: () => void;
+  onError: (message: string) => void;
+  showSeparator?: boolean;
+  buttonText?: GoogleButtonText;
+}) {
   const { lang, t } = useLang();
   const [clientId, setClientId] = useState<string | null>(null);
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [buttonReady, setButtonReady] = useState(false);
+  const [working, setWorking] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  // The callback outlives renders, so reach the latest functions through a ref.
-  const handlers = useRef({ signInWithGoogle, onDone, onError });
-  handlers.current = { signInWithGoogle, onDone, onError };
+  const workingRef = useRef(false);
+  const handlers = useRef({ authenticate, onDone, onError });
+  handlers.current = { authenticate, onDone, onError };
 
   useEffect(() => {
-    request("/api/auth/google").then((d) => setClientId(d.clientId)).catch(() => {});
+    let active = true;
+    request("/api/auth/google")
+      .then((data) => {
+        if (!active) return;
+        if (typeof data.clientId !== "string" || !data.clientId) {
+          handlers.current.onError("Google sign-in is not configured.");
+          return;
+        }
+        setClientId(data.clientId);
+      })
+      .catch((error: Error) => {
+        if (active) handlers.current.onError(error.message);
+      })
+      .finally(() => {
+        if (active) setConfigLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (!clientId) return;
+    if (!configLoaded || !clientId) return;
     let active = true;
+    setButtonReady(false);
     loadScript().then(() => {
       const google = window.google?.accounts.id;
-      if (!active || !google || !box.current) return;
+      if (!active || !box.current) return;
+      if (!google) throw new Error("Couldn’t load Google sign-in.");
       onCredential = (credential) => {
-        handlers.current.signInWithGoogle(credential)
+        if (workingRef.current) return;
+        workingRef.current = true;
+        setWorking(true);
+        handlers.current.authenticate(credential)
           .then(() => handlers.current.onDone())
-          .catch((e: Error) => handlers.current.onError(e.message));
+          .catch((error: Error) => handlers.current.onError(error.message))
+          .finally(() => {
+            workingRef.current = false;
+            setWorking(false);
+          });
       };
       if (initializedFor !== clientId) {
         initializedFor = clientId;
@@ -59,20 +100,35 @@ export function GoogleButton({ onDone, onError }: { onDone: () => void; onError:
       }
       box.current.replaceChildren();
       google.renderButton(box.current, {
-        theme: "outline", size: "large", shape: "pill", text: "continue_with",
-        width: Math.min(box.current.clientWidth, 400), locale: lang,
+        theme: "outline",
+        size: "large",
+        shape: "pill",
+        text: buttonText,
+        width: Math.min(box.current.clientWidth, 400),
+        locale: lang,
       });
-    }).catch((e: Error) => handlers.current.onError(e.message));
+      setButtonReady(true);
+    }).catch((error: Error) => {
+      if (active) {
+        setButtonReady(true);
+        handlers.current.onError(error.message);
+      }
+    });
     return () => {
       active = false;
     };
-  }, [clientId, lang]);
+  }, [clientId, configLoaded, lang, buttonText]);
 
-  if (!clientId) return null;
+  if (configLoaded && !clientId) return null;
+  const loading = !configLoaded || Boolean(clientId && !buttonReady);
   return (
     <>
-      <p className="or">{t("or")}</p>
-      <div className="google-button" ref={box} />
+      {showSeparator && <p className="or">{t("or")}</p>}
+      <div className="google-button" aria-busy={loading || working}>
+        {loading && <span className="google-button-loading">{t("Loading Google sign-in…")}</span>}
+        <div ref={box} />
+      </div>
+      {working && <p className="center muted" role="status">{t("Signing in with Google…")}</p>}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData } from "../api";
 import { request, useAuth } from "../auth";
+import { shrinkPhoto } from "../image";
 import { Avatar, Icon, Screen } from "../ui";
 import { AgentSignUp } from "./Account";
 
@@ -47,20 +48,6 @@ export function AgentProfile() {
         : <Link className="btn outline" to="/agent-register">Become an agent</Link>}
     </Screen>
   );
-}
-
-// Crops the middle square and scales it to 256px, which keeps the upload to a few kilobytes.
-async function shrinkPhoto(file: File) {
-  const image = await createImageBitmap(file);
-  const side = Math.min(image.width, image.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, 256, 256);
-  context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 256, 256);
-  image.close();
-  return canvas.toDataURL("image/jpeg", 0.8);
 }
 
 // Signed-out visitors create an agent account; signed-in users just add their agent details.

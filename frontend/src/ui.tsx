@@ -105,8 +105,16 @@ export function Screen({ title, back, nav = true, action, children }: {
           </span>
         )}
         <span className="desktop-only"><LangSwitch /></span>
-        <Link className="signin desktop-only" to={user ? "/profile" : "/signin"}>
-          {user ? user.name.split(" ")[0] : t("Login")}
+        <Link
+          className={`signin desktop-only${user?.profilePhoto ? " has-profile-photo" : ""}`}
+          to={user ? "/profile" : "/signin"}
+          aria-label={user ? `${t("Profile")}: ${user.name}` : t("Login")}
+        >
+          {user
+            ? user.profilePhoto
+              ? <img className="signin-photo" src={user.profilePhoto} alt="" />
+              : user.name.split(" ")[0]
+            : t("Login")}
         </Link>
       </nav>
     </div>

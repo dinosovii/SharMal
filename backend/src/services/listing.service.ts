@@ -1,6 +1,12 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../config/prisma";
 import { ListingFilters } from "../validators/listing.validator";
+import {
+  getLocalDemoListingById,
+  getLocalDemoListings,
+  getLocalDemoTownships,
+  isLocalDemoMode,
+} from "./local-demo.service";
 
 const listingInclude = {
   township: true,
@@ -28,6 +34,8 @@ function toPublicListing(
 export async function getListings(
   filters: ListingFilters
 ) {
+  if (isLocalDemoMode()) return getLocalDemoListings(filters);
+
   const where: Prisma.ListingWhereInput = {};
 
   if (process.env.SHOW_SAMPLE_LISTINGS !== "true") {
@@ -78,6 +86,8 @@ export async function getListings(
 }
 
 export async function getListingById(id: number) {
+  if (isLocalDemoMode()) return getLocalDemoListingById(id);
+
   const listing = await prisma.listing.findFirst({
     where: {
       id,
@@ -92,6 +102,8 @@ export async function getListingById(id: number) {
 }
 
 export async function getTownships() {
+  if (isLocalDemoMode()) return getLocalDemoTownships();
+
   return prisma.township.findMany({
     orderBy: { name: "asc" },
   });

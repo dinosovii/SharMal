@@ -46,6 +46,8 @@ const sampleListings = [
   sample(4, "Room in Hlaing", hlaing, "ROOM", 150000, "PENDING_CONFIRMATION"),
 ];
 
+const retryDelay = (attempt: number) => Math.min(1000 * 2 ** Math.min(attempt, 5), 30000);
+
 interface Data { listings: Listing[]; townships: Township[]; loading: boolean; offline: boolean }
 const DataContext = createContext<Data>({ listings: [], townships: [], loading: true, offline: false });
 export const useData = () => useContext(DataContext);
@@ -73,30 +75,63 @@ export function useListing(id: string | undefined): ListingResult {
       return;
     }
     const controller = new AbortController();
+    let active = true;
+    let inFlight = false;
+    let offline = false;
+    let retryAttempt = 0;
+    let retryTimer: number | undefined;
+    const clearRetry = () => {
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      retryTimer = undefined;
+    };
     const load = async () => {
+      if (!active || inFlight) return;
+      inFlight = true;
       try {
         const res = await fetch(`/api/listings/${id}`, {
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
         });
-        if (controller.signal.aborted) return;
+        if (!active || controller.signal.aborted) return;
         if (res.status === 404) {
           setResult({ status: "missing" });
           return;
         }
         if (!res.ok) throw new Error(`Listing request failed (${res.status})`);
         const { data } = await res.json();
-        if (controller.signal.aborted) return;
-        setResult(data?.id === Number(id)
-          ? { status: "ready", listing: data, offline: false }
-          : { status: "error" });
+        if (!active || controller.signal.aborted) return;
+        if (data?.id !== Number(id)) throw new Error("Listing response did not match the requested ID.");
+        clearRetry();
+        offline = false;
+        retryAttempt = 0;
+        setResult({ status: "ready", listing: data, offline: false });
       } catch {
-        if (controller.signal.aborted) return;
+        if (!active || controller.signal.aborted) return;
+        offline = true;
         const listing = sampleListings.find((sample) => sample.id === Number(id));
         setResult(listing ? { status: "ready", listing, offline: true } : { status: "error" });
+        retryTimer = window.setTimeout(() => { void load(); }, retryDelay(retryAttempt++));
+      } finally {
+        inFlight = false;
       }
     };
+    const retryNow = () => {
+      if (!offline) return;
+      clearRetry();
+      void load();
+    };
+    const retryWhenVisible = () => {
+      if (document.visibilityState === "visible") retryNow();
+    };
+    window.addEventListener("online", retryNow);
+    document.addEventListener("visibilitychange", retryWhenVisible);
     void load();
-    return () => controller.abort();
+    return () => {
+      active = false;
+      clearRetry();
+      controller.abort();
+      window.removeEventListener("online", retryNow);
+      document.removeEventListener("visibilitychange", retryWhenVisible);
+    };
   }, [id]);
 
   return result;
@@ -110,13 +145,54 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const loadAll = useCallback(() => setWanted(true), []);
 
   useEffect(() => {
-    if ((propertyRoute && !wanted) || !data.loading) return;
+    if (propertyRoute && !wanted) return;
     let active = true;
-    Promise.all([get<Listing[]>("/listings"), get<Township[]>("/townships")])
-      .then(([listings, townships]) => { if (active) setData({ listings, townships, loading: false, offline: false }); })
-      .catch(() => { if (active) setData({ listings: sampleListings, townships: sampleTownships, loading: false, offline: true }); });
-    return () => { active = false; };
-  }, [propertyRoute, wanted, data.loading]);
+    let inFlight = false;
+    let offline = false;
+    let retryAttempt = 0;
+    let retryTimer: number | undefined;
+    const clearRetry = () => {
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      retryTimer = undefined;
+    };
+    const load = async () => {
+      if (!active || inFlight) return;
+      inFlight = true;
+      try {
+        const [listings, townships] = await Promise.all([get<Listing[]>("/listings"), get<Township[]>("/townships")]);
+        if (!active) return;
+        clearRetry();
+        offline = false;
+        retryAttempt = 0;
+        setData({ listings, townships, loading: false, offline: false });
+      } catch {
+        if (active) {
+          offline = true;
+          setData({ listings: sampleListings, townships: sampleTownships, loading: false, offline: true });
+          retryTimer = window.setTimeout(() => { void load(); }, retryDelay(retryAttempt++));
+        }
+      } finally {
+        inFlight = false;
+      }
+    };
+    const retryNow = () => {
+      if (!offline) return;
+      clearRetry();
+      void load();
+    };
+    const retryWhenVisible = () => {
+      if (document.visibilityState === "visible") retryNow();
+    };
+    window.addEventListener("online", retryNow);
+    document.addEventListener("visibilitychange", retryWhenVisible);
+    void load();
+    return () => {
+      active = false;
+      clearRetry();
+      window.removeEventListener("online", retryNow);
+      document.removeEventListener("visibilitychange", retryWhenVisible);
+    };
+  }, [propertyRoute, wanted]);
 
   return (
     <LoadAllContext.Provider value={loadAll}>
