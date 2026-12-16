@@ -53,3 +53,10 @@ Admin only. Photos and reports are preserved. Deleted listings are excluded from
 
 ## Roommate phone privacy
 Phone numbers are hidden from other members by default. Owners can see their own number and enable sharing through `phoneConsent`. Roommate posts still require sign-in.
+
+## Agent reapproval
+- Changing an approved agent's phone number or photo requires admin reapproval.
+- Description and service area changes keep the existing approval.
+- Pending agents are hidden from public agent listings and profiles.
+- Admins can reapprove agents through the existing approval endpoint.
+- Run the local database integration test with `npx tsx --test tests/agent-reapproval.integration.ts`.
