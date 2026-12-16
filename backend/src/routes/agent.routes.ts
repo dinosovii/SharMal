@@ -32,15 +32,26 @@ function withReview<T extends { agentApproved: boolean; previousAgentPhone: stri
   };
 }
 
+// Phone numbers are for signed-in members, the agent, and admins. Anonymous callers still get the profile.
+function withPhone<T extends { agentPhone: string | null }>(
+  agent: T,
+  viewer: { id: number; role: string } | null,
+) {
+  if (viewer) return agent;
+  return { ...agent, agentPhone: null };
+}
+
 // Only agents an admin has approved are listed.
 router.get("/", async (req, res) => {
   res.set("Cache-Control", "no-store");
+  res.set("Vary", "Authorization");
+  const user = await currentUser(req);
   const agents = await prisma.user.findMany({
     where: { agentApproved: true, agentPhone: { not: null } },
     select: profile,
     orderBy: { name: "asc" },
   });
-  res.status(200).json({ success: true, data: agents });
+  res.status(200).json({ success: true, data: agents.map((agent) => withPhone(agent, user)) });
 });
 
 router.all("/me", (req, res, next) => {
@@ -63,9 +74,10 @@ router.get("/:id", async (req, res) => {
   if (!agent || (!agent.agentApproved && user?.id !== id && user?.role !== "ADMIN")) {
     return void res.status(404).json({ success: false, message: "Agent not found." });
   }
+  res.set("Vary", "Authorization");
   res.status(200).json({
     success: true,
-    data: { ...withReview(agent, user?.role === "ADMIN"), mine: user?.id === id },
+    data: { ...withPhone(withReview(agent, user?.role === "ADMIN"), user), mine: user?.id === id },
   });
 });
 

@@ -1,6 +1,6 @@
 import { GoogleButton } from "./GoogleButton";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { request, useAuth } from "../auth";
 import { shrinkPhoto } from "../image";
 import { useLang } from "../i18n";
@@ -206,11 +206,11 @@ const privacy: [string, string[]][] = [
     "Roommate phone numbers are private by default. A number is shown to other signed-in members only when you tick the consent box on your roommate post. The box is unticked for new posts and for posts that already existed.",
     "You can withdraw consent at any time. Open Find a roommate, choose Edit my post, untick Show my phone number to signed-in members, and publish. The number is hidden from other members immediately. Shar Mal still keeps the number on your post so you can edit it or share it again.",
     "You always see your own number when you edit your post, even after you withdraw consent.",
-    "An agent phone number and profile photo are shown to everyone only after an administrator approves the profile. If you change the phone number or profile photo, the new details are saved and the profile is hidden until an administrator reviews it. Approving shows the new details. Rejecting the update restores the previous phone number and photo.",
+    "An approved agent profile and photo are visible to anyone. The phone number is shown only to signed-in members, to the agent, and to Shar Mal admins. If you change the phone number or profile photo, the new details are saved and the profile is hidden until an administrator reviews it. Approving shows the new details. Rejecting the update restores the previous phone number and photo.",
   ]],
   ["Who can see it", [
-    "Anyone: an approved agent profile, including the phone number and photo.",
-    "Signed-in members: roommate posts. Phone numbers appear only when the poster has consented. Your own post always includes your number for you.",
+    "Anyone: an approved agent profile and photo. The phone number stays hidden until you sign in.",
+    "Signed-in members: approved agent phone numbers, and roommate posts. Roommate phone numbers appear only when the poster has consented. Your own post and your own agent profile always include your number for you.",
     "Shar Mal admins: agent applications, phone and photo updates waiting for review, listing reports and security records.",
   ]],
   ["Services we rely on", [
@@ -281,12 +281,18 @@ function PasswordInput({ label, ...props }: { label: string } & React.InputHTMLA
   );
 }
 
+function nextPath(state: unknown) {
+  const from = state && typeof state === "object" && "from" in state ? (state as { from?: unknown }).from : undefined;
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+}
+
 function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const { signIn, signUp, signInWithGoogle } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -298,7 +304,7 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
     try {
       if (signup) await signUp(text("name"), text("email"), text("password"), agent ? text("phone").trim() : undefined);
       else await signIn(text("email"), text("password"), data.has("remember"));
-      navigate("/", { replace: true });
+      navigate(nextPath(location.state), { replace: true });
     } catch (error) {
       setMessage((error as Error).message);
       setBusy(false);
@@ -318,7 +324,7 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
         {signup && <Input label={t("Full name")} icon="user" name="name" autoComplete="name" placeholder={t("Enter your name")} />}
         <Input label={t("Email")} icon="mail" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
         {agent && <Input label={t("Phone number")} icon="phone" name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9 \-]{6,20}" placeholder="09 123 456 789" />}
-        {agent && <p className="muted">{t("We check every agent before showing them to renters. Your name and phone number will be public once approved.")}</p>}
+        {agent && <p className="muted">{t("We check every agent before showing them to renters. After an admin approves you, signed-in members can see your phone number.")}</p>}
         {agent && <p className="center"><Link to="/pricing">{t("See agent plans and pricing")}</Link></p>}
         <PasswordInput label={t("Password")} name="password" minLength={signup ? 8 : undefined}
           autoComplete={signup ? "new-password" : "current-password"} placeholder={t(signup ? "Create a password" : "Enter your password")} />
@@ -335,7 +341,7 @@ function Auth({ signup, agent }: { signup?: boolean; agent?: boolean }) {
           <GoogleButton
             onCredential={signInWithGoogle}
             onError={setMessage}
-            onDone={() => navigate("/", { replace: true })}
+            onDone={() => navigate(nextPath(location.state), { replace: true })}
             buttonText={signup ? "signup_with" : "continue_with"}
           />
         )}
