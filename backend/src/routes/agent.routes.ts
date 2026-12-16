@@ -19,6 +19,7 @@ const currentUser = (req: Request) => getUser(req.headers.authorization?.replace
 
 // Only agents an admin has approved are listed.
 router.get("/", async (req, res) => {
+  res.set("Cache-Control", "no-store");
   const agents = await prisma.user.findMany({
     where: { agentApproved: true, agentPhone: { not: null } },
     select: profile,
@@ -54,7 +55,38 @@ router.get("/:id", async (req, res) => {
 router.post("/me", async (req, res) => {
   const user = await currentUser(req);
   if (!user) return void res.status(401).json({ success: false, message: "Sign in first." });
-  await prisma.user.update({ where: { id: user.id }, data: profileSchema.parse(req.body) });
+
+  const data = profileSchema.parse(req.body);
+
+  // Phone or photo changes require admin reapproval.
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
+    await tx.user.updateMany({
+      where: {
+        id: user.id,
+        agentApproved: true,
+        OR: [
+          { agentPhone: null },
+          { agentPhone: { not: data.agentPhone } },
+          ...(data.agentPhoto === undefined
+            ? []
+            : data.agentPhoto === null
+              ? [{ agentPhoto: { not: null } }]
+              : [
+                  { agentPhoto: null },
+                  { agentPhoto: { not: data.agentPhoto } },
+                ]),
+        ],
+      },
+      data: { agentApproved: false },
+    });
+
+    await tx.user.update({
+      where: { id: user.id },
+      data,
+    });
+  });
+
   res.status(200).json({ success: true, data: { id: user.id } });
 });
 
