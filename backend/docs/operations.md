@@ -75,3 +75,12 @@ Approved agent profiles stay public. `GET /api/agents` and `GET /api/agents/:id`
 - Approve accepts the saved phone and photo and clears the snapshot. Rejecting an update restores the previous phone and photo and approves that earlier profile again. Rejecting a first application leaves the agent unapproved.
 - Pending agents are hidden from public agent listings and profiles.
 - Run the local database integration test with `npx tsx --test tests/agent-reapproval.integration.ts` after `npx prisma migrate deploy`.
+
+## Admin listing management
+- GET `/api/admin/listings` — view active listings.
+- POST `/api/admin/listings` — create a real listing.
+- PATCH `/api/admin/listings/:id` — edit an active listing.
+
+Admin only. Changing the contact phone resets consent unless explicitly provided again. Reviewed listings require `lastCheckedAt`. Photos accept HTTPS URLs; omitted photos remain unchanged. Deleted listings must be restored before editing.
+
+Run the local database integration test with `npx tsx --test tests/admin-listing.integration.ts`.
