@@ -87,4 +87,10 @@ Admin only. Changing the contact phone resets consent unless explicitly provided
 Run the local database integration test with `npx tsx --test tests/admin-listing.integration.ts`.
 
 ## Database indexing
-Listing sorting and photo lookups use dedicated indexes. A local benchmark with 30,000 simulated listings and 90,000 photos reduced paginated listing query time from 8.766 ms to 0.030 ms and photo query time from 8.593 ms to 0.030 ms. Production performance and pagination remain pending.
+Listing sorting and photo lookups use dedicated indexes. A local benchmark with 30,000 simulated listings and 90,000 photos reduced paginated listing query time from 8.766 ms to 0.030 ms and photo query time from 8.593 ms to 0.030 ms. Production performance remains unverified.
+
+## Listing pagination
+- GET `/api/listings?page=1&limit=24` supports optional pagination and existing filters.
+- Default page: 1; default limit: 24; maximum page: 10000; maximum limit: 50.
+- `count` is the number of returned listings. `pagination.hasMore` indicates another page is available.
+- Requests without pagination parameters remain unchanged.

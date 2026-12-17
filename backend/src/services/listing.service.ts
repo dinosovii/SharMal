@@ -32,9 +32,18 @@ function toPublicListing(
 }
 
 export async function getListings(
-  filters: ListingFilters
+  filters: ListingFilters,
+  pagination?: { skip: number; take: number }
 ) {
-  if (isLocalDemoMode()) return getLocalDemoListings(filters);
+  if (isLocalDemoMode()) {
+    const listings = getLocalDemoListings(filters);
+
+    return pagination
+      ? listings
+          .sort((a, b) => b.id - a.id)
+          .slice(pagination.skip, pagination.skip + pagination.take)
+      : listings;
+  }
 
   const where: Prisma.ListingWhereInput = {
     deletedAt: null,
@@ -81,7 +90,11 @@ export async function getListings(
   const listings = await prisma.listing.findMany({
     where,
     include: listingInclude,
-    orderBy: { createdAt: "desc" },
+    orderBy: [
+      { createdAt: "desc" },
+      { id: "desc" },
+    ],
+    ...(pagination ?? {}),
   });
 
   return listings.map(toPublicListing);
