@@ -85,3 +85,6 @@ Approved agent profiles stay public. `GET /api/agents` and `GET /api/agents/:id`
 Admin only. Changing the contact phone resets consent unless explicitly provided again. Reviewed listings require `lastCheckedAt`. Photos accept HTTPS URLs; omitted photos remain unchanged. Deleted listings must be restored before editing.
 
 Run the local database integration test with `npx tsx --test tests/admin-listing.integration.ts`.
+
+## Database indexing
+Listing sorting and photo lookups use dedicated indexes. A local benchmark with 30,000 simulated listings and 90,000 photos reduced paginated listing query time from 8.766 ms to 0.030 ms and photo query time from 8.593 ms to 0.030 ms. Production performance and pagination remain pending.

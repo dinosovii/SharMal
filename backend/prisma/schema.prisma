@@ -75,6 +75,7 @@ model Listing {
   @@index([monthlyRent])
   @@index([propertyType])
   @@index([deletedAt])
+  @@index([createdAt, id])
 }
 
 model Photo {
@@ -83,6 +84,8 @@ model Photo {
   publicId    String?
   listingId   Int
   listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
 }
 
 model User {
