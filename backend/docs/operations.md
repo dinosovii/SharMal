@@ -37,10 +37,11 @@ Run backend npm run build and npm test, plus frontend npm run build. Use Node 22
 
 GitHub Actions deploys with the Vercel CLI on push to `feature/backend-setup`. The projects are not Git-linked. The deploy job skips, and the workflow stays green, until these repository secrets are set:
 
-- `VERCEL_TOKEN` — token that can deploy to the team
-- `VERCEL_ORG_ID` — team id (`team_…`)
-- `VERCEL_PROJECT_ID` — backend project id (`shar-mal-api`)
-- `VERCEL_FRONTEND_PROJECT_ID` — frontend project id (`shar-mal`)
+- `VERCEL_TOKEN` — frontend deployment token
+- `VERCEL_BACKEND_TOKEN` — backend deployment token
+- `VERCEL_ORG_ID` — Vercel team ID
+- `VERCEL_PROJECT_ID` — backend project ID
+- `VERCEL_FRONTEND_PROJECT_ID` — frontend project ID
 
 The backend step runs in `backend/` and the frontend step runs in `frontend/`, backend first.
 
