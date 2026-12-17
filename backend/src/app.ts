@@ -47,7 +47,11 @@ app.use("/api/auth/me/photo", express.json({ limit: "120kb" }));
 app.use("/api/assistant", express.json({ limit: "24kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(morgan("dev"));
-
+// API responses are not cached unless explicitly allowed.
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 app.get(["/health", "/api/health"], (req, res) => {
   res.set("Cache-Control", "no-store");
   res.status(200).json({
@@ -79,11 +83,6 @@ app.use("/api/assistant", (req, res, next) => {
   next();
 }, assistantRoutes);
 
-// Let the CDN answer repeat listing requests for 30 seconds, to take load off the server and database.
-app.use("/api", (req, res, next) => {
-  if (req.method === "GET") res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
-  next();
-});
 app.use("/api/agents", agentRoutes);
 
 // Listing changes must be reflected immediately.

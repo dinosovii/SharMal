@@ -94,3 +94,7 @@ Listing sorting and photo lookups use dedicated indexes. A local benchmark with 
 - Default page: 1; default limit: 24; maximum page: 10000; maximum limit: 50.
 - `count` is the number of returned listings. `pagination.hasMore` indicates another page is available.
 - Requests without pagination parameters remain unchanged.
+
+## API caching
+- Township responses use CDN caching for 30 seconds, with a 60-second background revalidation window.
+- Other API responses default to `no-store` to preserve freshness and privacy.

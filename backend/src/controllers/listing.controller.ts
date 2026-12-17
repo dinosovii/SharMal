@@ -98,6 +98,10 @@ export async function getTownships(
   try {
     const townships =
       await listingService.getTownships();
+    res.set(
+      "Cache-Control",
+      "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+    );
 
     res.status(200).json({
       success: true,
