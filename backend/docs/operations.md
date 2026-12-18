@@ -104,3 +104,16 @@ Listing sorting and photo lookups use dedicated indexes. A local benchmark with 
 ## API caching
 - Township responses use CDN caching for 30 seconds, with a 60-second background revalidation window.
 - Other API responses default to `no-store` to preserve freshness and privacy.
+
+## Demo readiness — December 18, 2026
+
+- All 13 automated tests and both local database integration tests passed.
+- Production performance and API smoke checks passed.
+- Local authentication, session persistence, logout and protected access were verified through the frontend.
+- Backend listing management, pagination and privacy controls are implemented.
+
+### Known limitations
+- Production backup, monitoring and scheduled cleanup remain unverified.
+- Live Google authentication has not been manually verified.
+- Prisma dependency vulnerabilities remain pending a tested upgrade.
+- FAQ implementation and agent permission wording require PRD alignment.
