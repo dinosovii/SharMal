@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { listingPath } from "./paths";
+import { MyListings } from "./screens/MyListings";
 import { Welcome, Language } from "./screens/Onboarding";
 import { Explore, Filters, Townships, TownshipListings } from "./screens/Browse";
 import { Details, Photos, MapView, Contact } from "./screens/Property";
@@ -76,6 +77,7 @@ export default function App() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/admin" element={<AdminGate />} />
       <Route path="/nearby" element={<Nearby />} />
+      <Route path="/my-listings" element={<MyListings />} />
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/help" element={<Help />} />
       <Route path="/about" element={<About />} />
