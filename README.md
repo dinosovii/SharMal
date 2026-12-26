@@ -144,23 +144,9 @@ Prisma reuses a client within a warm function instance; separate serverless inst
 
 For Google, register the production origin and local origins (`http://127.0.0.1:5173`, `http://localhost:5173`) in the OAuth client. Password accounts link Google from their signed-in profile with the same verified email. Recovery email needs Resend configuration; local demo mode can print a reset link to the backend terminal when Resend is absent.
 
-## Demo and admin accounts
+## Support contacts
 
-Seeded profiles are display-only, with `passwordHash: "disabled"`:
-
-| Type | Emails |
-| --- | --- |
-| Demo roommates | `demo-roommate-1@sharmal.invalid` through `demo-roommate-3@sharmal.invalid` |
-| Demo agents | `demo-agent-1@sharmal.invalid` through `demo-agent-3@sharmal.invalid` |
-
-These accounts have **no usable password**. There is no default admin login. Register your own account, then promote it against the intended database:
-
-```bash
-cd backend
-npm run make-admin -- your-email@example.com
-```
-
-Sign in with that account's existing password. Passwords are hashed; they cannot be retrieved from the database. The support email `support@sharmal.example`, phone `09 000 000 000` and displayed hours are labelled demo placeholders, not monitored contact channels. Tickets are stored for admin review; automated replies and a ticket conversation/inbox are not implemented.
+The support contact details are labelled demo placeholders and are not monitored. Tickets are saved for admin review; automated replies and a ticket conversation/inbox are not implemented.
 
 ## API reference
 

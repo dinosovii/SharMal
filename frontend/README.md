@@ -1,6 +1,6 @@
 # Shar Mal frontend
 
-React, TypeScript and Vite frontend for Shar Mal. See the [root README](../README.md) for the full feature list, setup, environment variables, API reference, demo accounts, testing and deployment instructions.
+React, TypeScript and Vite frontend for Shar Mal. See the [root README](../README.md) for the full feature list, setup, environment variables, API reference, testing and deployment instructions.
 
 ```bash
 # From the repository root, start the in-memory browsing/account demo:
