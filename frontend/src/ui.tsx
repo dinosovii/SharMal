@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { listingPath } from "./paths";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -141,20 +142,15 @@ export function Badge({ status }: { status: keyof typeof badges }) {
 
 export function ListingState({ status, note, checked }: { status: Listing["status"]; note?: boolean; checked?: string | null }) {
   const { t } = useLang();
-  if (status === "AVAILABLE") {
-    return (
-      <span className="state">
-        <Badge status="ACCEPTED" />
-        {!note && <small className="muted">{checked ? `${t("Reviewed according to website data")} · ${new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : t("Availability date not provided")}</small>}
-      </span>
-    );
-  }
-  if (status === "RENTED") return <Badge status="RENTED" />;
-  if (note) return <p className="muted">{t("Availability needs confirmation. Ask the agent before visiting.")}</p>;
+  const label = status === "AVAILABLE" ? "Available" : status === "RENTED" ? "Rented" : "Confirm with agent";
+  const date = checked && !Number.isNaN(Date.parse(checked))
+    ? new Date(checked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : null;
+  if (note) return <p className="muted">{t("Ask the agent to confirm availability.")}</p>;
   return (
-    <span className="state">
-      <Badge status="NOT_CHECKED" />
-      <small className="muted">{t("Availability needs confirmation")}</small>
+    <span className="state listing-status">
+      <span className={`listing-status-label ${status === "AVAILABLE" ? "available" : ""}`}>{t(label)}</span>
+      {status === "AVAILABLE" && <small className="muted">{date ? `${t("Checked")} ${date}` : t("Ask the agent to confirm availability.")}</small>}
     </span>
   );
 }
@@ -166,11 +162,12 @@ export const money = (n: number) => `${n.toLocaleString("en-US")} MMK`;
 export function Picture({ src, alt = "", height, offset = -93 }: {
   src?: string; alt?: string; height?: number; offset?: number;
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const style = { "--h": height ? `${height}px` : undefined, "--y": `${offset}px` } as CSSProperties;
   return (
     <div className="picture" style={style}>
-      {src
-        ? <img className="photo" src={src} alt={alt} loading="lazy" />
+      {src && src !== failedSrc
+        ? <img className="photo" src={src} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} />
         : <img className="art" src="/figma/building.svg" alt="No photo yet" />}
     </div>
   );

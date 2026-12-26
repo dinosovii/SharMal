@@ -1,3 +1,6 @@
+import supportRoutes from "./routes/support.routes";
+import photoRoutes from "./routes/photo.routes";
+import myListingRoutes from "./routes/my-listing.routes";
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
@@ -45,6 +48,7 @@ app.use(
 app.use("/api/agents/me", express.json({ limit: "120kb" }));
 app.use("/api/auth/me/photo", express.json({ limit: "120kb" }));
 app.use("/api/assistant", express.json({ limit: "24kb" }));
+app.use("/api/my/listings", express.json({ limit: "2mb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(morgan("dev"));
 // API responses are not cached unless explicitly allowed.
@@ -76,6 +80,9 @@ app.use("/api/roommates", (req, res, next) => {
   next();
 }, roommateRoutes);
 
+app.use("/api/support", supportRoutes);
+app.use("/api/photos", photoRoutes);
+app.use("/api/my/listings", myListingRoutes);
 app.use("/api/reports", reportRoutes);
 
 app.use("/api/assistant", (req, res, next) => {

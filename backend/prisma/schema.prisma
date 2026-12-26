@@ -65,6 +65,8 @@ model Listing {
   informationStatus   InformationStatus @default(UNCONFIRMED)
   lastCheckedAt       DateTime?
   isSample            Boolean           @default(false)
+  agentId             Int?
+  agent               User? @relation(fields: [agentId], references: [id], onDelete: SetNull)
   photos              Photo[]
   reports             Report[]
   createdAt           DateTime          @default(now())
@@ -82,6 +84,7 @@ model Photo {
   id          Int      @id @default(autoincrement())
   url         String
   publicId    String?
+  data        Bytes?
   listingId   Int
   listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
@@ -107,6 +110,7 @@ model User {
   previousAgentPhoto String?
   profilePhoto  String?
   createdAt    DateTime  @default(now())
+  listings     Listing[]
   sessions     Session[]
   passwordResetTokens PasswordResetToken[]
   roommatePost RoommatePost?
@@ -178,4 +182,16 @@ model Report {
   ip         String?
   createdAt  DateTime  @default(now())
   resolvedAt DateTime?
+}
+
+model SupportTicket {
+  id        Int      @id @default(autoincrement())
+  requestId String   @unique
+  name      String
+  email     String
+  phone     String   @default("")
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
 }
