@@ -137,7 +137,7 @@ function AgentForm({ id, isAgent }: { id: number; isAgent: boolean }) {
           {shown && <button type="button" className="btn outline" onClick={() => setPhoto(null)}>Remove</button>}
         </div>
         <label className="label">Phone number
-          <span className="field"><input name="agentPhone" type="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={current?.agentPhone ?? ""} placeholder="09 123 456 789" /></span>
+          <span className="field"><input name="agentPhone" type="tel" inputMode="tel" autoComplete="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={current?.agentPhone ?? ""} placeholder="09 123 456 789" /></span>
         </label>
         <label className="label">Area you cover
           <span className="field"><input name="agentArea" required maxLength={60} list="areas" defaultValue={current?.agentArea ?? ""} placeholder="Kamayut" /></span>

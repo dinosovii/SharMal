@@ -1,3 +1,4 @@
+import { canPostRentals } from "./MyListings";
 import { GoogleButton } from "./GoogleButton";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -150,6 +151,7 @@ export function Profile() {
       {user?.role === "ADMIN" && (
         <div className="card list"><Row to="/admin" icon="info" title="Admin dashboard" sub="Security and activity logs" /></div>
       )}
+      {canPostRentals(user) && <div className="card list"><Row to="/my-listings" icon="document" title="My rentals" sub="Add houses with photos and details" /></div>}
       <h2>About and support</h2>
       <div className="card list">
         <Row to="/help" icon="info" title="Help center" sub="Answers and shortcuts" />
@@ -181,14 +183,10 @@ export const About = () => (
   ]} />
 );
 
-export const Support = () => (
-  <TextPage title="Contact Shar Mal" lead="Help with rentals and listings." items={[
-    ["General support", "Support contact details have not been provided."],
-    ["Listing feedback", "Flag outdated or incomplete information about a rental."],
-  ]} />
-);
+export { Support } from "./Support";
 
 const privacy: [string, string[]][] = [
+  ["Support tickets", ["Your name, email, optional phone and message are saved for Shar Mal admins to review."]],
   ["Information we collect", [
     "Account: your name, email address, profile photo if added, and password. Passwords are stored only in scrambled (hashed) form.",
     "If you continue with Google, we get your name and email address from Google. We never see your Google password.",

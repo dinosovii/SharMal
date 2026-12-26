@@ -66,9 +66,11 @@ router.get("/overview", requireAdmin, async (req, res) => {
     }),
   ]);
 
+  const tickets = await prisma.supportTicket.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
   res.status(200).json({
     success: true,
     data: {
+      tickets,
       databaseMs,
       users,
       listings,

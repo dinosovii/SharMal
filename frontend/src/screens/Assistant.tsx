@@ -16,7 +16,7 @@ const words = {
     send: "Send",
     error: "Sorry, I couldn’t reach the assistant. Please try again.",
     starters: [
-      "Rooms under 200,000", "Places in Hlaing", "How do I find a roommate?", "What does available according to website data mean?",
+      "Rooms under 200,000", "Places in Hlaing", "How do I find a roommate?", "How is availability checked?",
       "Cheapest room in Kamayut", "How do I contact the agent?", "Is it safe to pay a deposit?", "How do I compare places?",
     ],
   },
@@ -27,7 +27,7 @@ const words = {
     send: "ပို့မည်",
     error: "အကူကို ဆက်သွယ်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
     starters: [
-      "၂ သိန်းအောက် အခန်းများ", "လှိုင်မြို့နယ်က နေရာများ", "အခန်းဖော် ဘယ်လိုရှာရမလဲ", "လက်ခံပြီး ဆိုတာ ဘာလဲ",
+      "၂ သိန်းအောက် အခန်းများ", "လှိုင်မြို့နယ်က နေရာများ", "အခန်းဖော် ဘယ်လိုရှာရမလဲ", "အခန်းလွတ်ရှိမရှိ ဘယ်လိုစစ်သလဲ",
       "ကမာရွတ်မှာ ဈေးသက်သာတဲ့ အခန်း", "အကျိုးဆောင်ကို ဘယ်လိုဆက်သွယ်ရမလဲ", "စပေါ်ငွေ ကြိုပေးရမလား", "နေရာတွေကို ဘယ်လိုနှိုင်းယှဉ်ရမလဲ",
     ],
   },
@@ -138,7 +138,7 @@ export function Assistant() {
   const roomAbove = (top ?? 0) - 12;
   const roomBelow = view.h - (top ?? 0) - BUTTON - 12;
   const wide = view.w >= 768;
-  const chatHeight = Math.min(500, view.h - 190);
+  const chatHeight = Math.min(560, view.h - 130);
   const below = wide && top !== null && roomAbove < chatHeight && roomBelow > roomAbove;
   const placed: CSSProperties | undefined = top === null ? undefined : {
     left,
@@ -231,7 +231,7 @@ export function Assistant() {
             <strong>{w.title}</strong>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant">✕</button>
           </header>
-          <div className="chat-log" role="log">
+          <div className="chat-log" role="log" aria-live="polite" aria-relevant="additions">
             {[{ text: w.greeting } as Message, ...messages].map((m, i) => (
               <div key={i} className={m.mine ? "bubble mine" : "bubble"}>
                 <p>{m.text}</p>
@@ -247,7 +247,7 @@ export function Assistant() {
             <div ref={end} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(text); }}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={w.placeholder} aria-label="Your question" maxLength={300} disabled={pending} autoFocus={window.matchMedia("(pointer: fine)").matches} />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={w.placeholder} aria-label="Your question" maxLength={300} enterKeyHint="send" autoComplete="off" disabled={pending} autoFocus={window.matchMedia("(pointer: fine)").matches} />
             <button className="btn" type="submit" disabled={pending || !text.trim()}>{w.send}</button>
           </form>
         </section>

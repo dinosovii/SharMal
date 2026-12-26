@@ -223,7 +223,7 @@ function RoommateBoard({ user }: { user: User }) {
             </select></span>
           </label>
           <label className="label">Your share of the rent (MMK per month)
-            <span className="field"><input name="budget" type="number" required min={1} defaultValue={mine?.budget} placeholder="100000" /></span>
+            <span className="field"><input name="budget" type="number" inputMode="numeric" required min={1} defaultValue={mine?.budget} placeholder="100000" /></span>
           </label>
           {checks("interests", "Interests", interestOptions)}
           {checks("hobbies", "Hobbies", hobbyOptions)}
@@ -232,7 +232,7 @@ function RoommateBoard({ user }: { user: User }) {
               placeholder="Daily routine, when you want to move in…" />
           </label>
           <label className="label">{t("Phone number")}
-            <span className="field"><input name="phone" type="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={mine?.phone ?? ""} placeholder="09 123 456 789" /></span>
+            <span className="field"><input name="phone" type="tel" inputMode="tel" autoComplete="tel" required pattern="\+?[0-9 \-]{6,20}" defaultValue={mine?.phone ?? ""} placeholder="09 123 456 789" /></span>
           </label>
           <label className="checks">
             <input type="checkbox" name="phoneConsent" defaultChecked={Boolean(mine?.phoneConsent)} />

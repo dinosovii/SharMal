@@ -18,6 +18,7 @@ interface AgentRow {
 
 interface Overview {
   databaseMs: number;
+  tickets?: { id: number; name: string; email: string; phone: string; subject: string; message: string; createdAt: string }[];
   agents: AgentRow[];
   users: number;
   reports: { id: number; reason: string; detail: string; createdAt: string; listing: { id: number; title: string } }[];
@@ -195,6 +196,16 @@ export function Admin() {
 
       {data && (
         <>
+          <h2>Support tickets</h2>
+          <div className="card log">
+            {data.tickets?.map(ticket => <div className="log-row" key={ticket.id}>
+              <strong>#{ticket.id} · {ticket.subject}</strong>
+              <span>{ticket.name} · {ticket.email}{ticket.phone && ` · ${ticket.phone}`}</span>
+              <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{ticket.message}</p>
+              <small className="muted">{new Date(ticket.createdAt).toLocaleString()}</small>
+            </div>)}
+            {!data.tickets?.length && <p className="muted">No support tickets.</p>}
+          </div>
           <h2>Listing reports</h2>
           <div className="card log">
             {data.reports?.map((r) => (
