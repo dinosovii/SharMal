@@ -10,7 +10,8 @@ import {
 
 const listingInclude = {
   township: true,
-  photos: true,
+  // Never include the image bytes in listing responses.
+  photos: { select: { id: true, url: true, publicId: true, listingId: true } },
 } as const;
 
 type ListingWithRelations =

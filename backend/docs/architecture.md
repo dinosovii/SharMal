@@ -27,7 +27,8 @@ flowchart LR
 
 - **Authentication:** email/password and Google Sign-In. Google requires a configured client ID.
 - **Database:** Neon PostgreSQL. Runtime uses the intended pooled endpoint (`DATABASE_URL`); migrations prefer `DIRECT_URL` or `DATABASE_URL_UNPOOLED`. Production settings require verification.
-- **Photos:** frontend image files or stored URLs. Cloudinary is not integrated yet.
+- **Photos:** uploaded rental JPEGs are stored in PostgreSQL `BYTEA` and served by `/api/photos/:id`. Listing responses exclude binary data; demo images are frontend files. Cloudinary is not integrated.
 - **CI/CD:** GitHub Actions builds and tests both applications. Production deployment requires verification.
 - **Health:** `/api/health` checks the API process, not database connectivity. UptimeRobot is pending.
 - **Backups:** backup and restoration procedures are pending verification.
+- **Support:** `/api/support` saves validated requests and returns a ticket receipt; admins review tickets in their overview. Contact details on the page are labelled demo placeholders.

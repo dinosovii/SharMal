@@ -1,6 +1,6 @@
 # Stabilization and deployment
 
-No new product features are included in this change.
+See the root README for the current feature list, ticket/image routes, environment variables and deployment instructions.
 
 ## Database connections
 Production uses Neon in Singapore (`ap-southeast-1`). `DATABASE_URL` is the pooled endpoint (host contains `-pooler`). Migrations use `DIRECT_URL` if set, otherwise `DATABASE_URL_UNPOOLED`. Prisma reuses one client per warm function instance. Never commit either value.
@@ -117,3 +117,6 @@ Listing sorting and photo lookups use dedicated indexes. A local benchmark with 
 - Live Google authentication has not been manually verified.
 - Prisma dependency vulnerabilities remain pending a tested upgrade.
 - FAQ implementation and agent permission wording require PRD alignment.
+## Support tickets and uploaded rental photos
+
+Apply the support-ticket and agent-listing migrations before deploying the matching frontend. Verify `/api/photos/:id` returns JPEG bytes, and a labelled test ticket returns its receipt. A missing photo route gives “Route not found”; an existing route with no stored image gives “Photo not found”. Support contacts are demo placeholders; tickets are saved for admin review and no automated reply service is claimed.
