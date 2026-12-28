@@ -217,7 +217,7 @@ const privacy: [string, string[]][] = [
     "Fonts load from Google Fonts and maps from OpenFreeMap (using OpenStreetMap data). Map links you open go to Google. Each has its own privacy policy.",
   ]],
   ["Stored on your device", [
-    "Your language choice and, when you sign in, a sign-in key. We don’t use advertising or tracking cookies.",
+    "Your language choice, saved home IDs on this device and, when you sign in, a sign-in key. We don’t use advertising or tracking cookies.",
   ]],
   ["How long we keep it", [
     "Sign-in sessions end after 30 days. Security records older than 30 days are cleared periodically.",

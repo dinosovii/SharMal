@@ -1,3 +1,4 @@
+import { SaveHome, Heart, useExperience } from "./experience";
 import { useState } from "react";
 import { listingPath } from "./paths";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -19,6 +20,7 @@ const tabs = [
   { to: "/", label: "Home", icon: "nav-home" },
   { to: "/explore", label: "Explore", icon: "nav-explore" },
   { to: "/townships", label: "Townships", icon: "nav-townships" },
+  { to: "/saved", label: "Saved", icon: "heart" },
   { to: "/profile", label: "Profile", icon: "nav-profile" },
 ];
 
@@ -33,7 +35,7 @@ export function LangSwitch() {
 }
 
 const footerLinks: [string, [string, string][]][] = [
-  ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"], ["/nearby", "Near my uni or work"]]],
+  ["Explore", [["/explore", "Find a home"], ["/saved", "Saved homes"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"], ["/nearby", "Near my uni or work"]]],
   ["For agents", [["/agent-register", "Become an agent"], ["/pricing", "Prices for landlords"]]],
   ["Support", [["/help", "Help center"], ["/about", "About us"], ["/support", "Contact Shar Mal"], ["/privacy", "Privacy policy"]]],
 ];
@@ -65,6 +67,7 @@ export function Screen({ title, back, nav = true, action, children }: {
   const { t } = useLang();
   const { offline } = useData();
   const { user } = useAuth();
+  const { saved } = useExperience();
   // A page opened directly has no history to go back to.
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
 
@@ -90,8 +93,8 @@ export function Screen({ title, back, nav = true, action, children }: {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
             // Signed-out visitors get the registration links on desktop instead of the browsing tabs.
-            <NavLink key={to} className={!user && to !== "/" ? "tab phone-tab" : to === "/profile" ? "tab phone-tab" : "tab"} to={to} end={to === "/"} aria-label={t(label)}>
-              <Icon name={active ? `${icon}-on` : icon} /><span>{t(label)}</span>
+            <NavLink key={to} className={!user && to !== "/" && to !== "/saved" ? "tab phone-tab" : to === "/profile" ? "tab phone-tab" : "tab"} to={to} end={to === "/"} aria-label={t(label)}>
+              {icon === "heart" ? <Heart filled={active} /> : <Icon name={active ? `${icon}-on` : icon} />}<span>{t(label)}{to === "/saved" && saved.length > 0 ? ` (${saved.length})` : ""}</span>
             </NavLink>
           );
         })}
@@ -175,19 +178,23 @@ export function Picture({ src, alt = "", height, offset = -93 }: {
 
 export function ListingCard({ listing, compact }: { listing: Listing; compact?: boolean }) {
   const { t } = useLang();
+  const details = [listing.bedrooms != null && `${listing.bedrooms} ${t("bedrooms")}`, ...listing.facilities.slice(0, 2)].filter(Boolean);
   return (
-    <Link to={listingPath(listing.id)} className="card listing">
-      <Picture src={listing.photos[0]?.url} alt={listing.title} height={compact ? 50 : 106} />
-      <div className="listing-head">
+    <article className="card listing">
+      <SaveHome id={listing.id} title={listing.title} compact />
+      <Link className="listing-main" to={listingPath(listing.id)}>
+        <Picture src={listing.photos[0]?.url} alt={listing.title} height={compact ? 50 : 106} />
+        {(listing.isSample || listing.title.startsWith("[DEMO]")) && <span className="sample-label">{t("Sample listing")}</span>}
+        <p className="listing-location">{listing.township.name} · {t(typeLabel[listing.propertyType])}</p>
         <h3>{listing.title}</h3>
-        <strong>{money(listing.monthlyRent)}</strong>
-      </div>
-      <p className="muted">{listing.township.name} · {t("per month")}</p>
-      <div className="listing-foot">
-        <ListingState status={listing.status} checked={listing.lastCheckedAt} />
-        <span className="btn view">{t("View")}</span>
-      </div>
-    </Link>
+        <p className="listing-price"><strong>{money(listing.monthlyRent)}</strong><span> / {t("month")}</span></p>
+        {details.length > 0 && <p className="listing-facts">{details.join(" · ")}</p>}
+        <div className="listing-foot">
+          <ListingState status={listing.status} checked={listing.lastCheckedAt} />
+          <span className="listing-view">{t("View home")} <span aria-hidden="true">↗</span></span>
+        </div>
+      </Link>
+    </article>
   );
 }
 

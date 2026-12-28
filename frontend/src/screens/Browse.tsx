@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useData, type Listing } from "../api";
 import { useLang } from "../i18n";
-import { Badge, Empty, Icon, ListingCard, Row, Screen, typeLabel } from "../ui";
+import { Badge, Empty, Icon, ListingCard, Row, Screen, typeLabel, money } from "../ui";
 
 const coverageText = { AVAILABLE: "Available", LIMITED_LISTINGS: "Limited listings", COMING_SOON: "Coming soon" };
 
@@ -32,7 +32,7 @@ function Results({ listings, heading }: { listings: Listing[]; heading: string }
   }
   return (
     <>
-      <h2>{t(heading)}</h2>
+      <div className="results-heading"><h2>{t(heading)}</h2><p className="muted" role="status" aria-live="polite">{listings.length} {t(listings.length === 1 ? "home found" : "homes found")}</p></div>
       <div className="grid">{listings.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
     </>
   );
@@ -76,15 +76,15 @@ export function Explore() {
       (!type || l.propertyType === type)),
     sort
   );
-  const chips = [township, type && typeLabel[type as keyof typeof typeLabel], min && `From ${min}`, max && `Up to ${max}`].filter(Boolean);
+  const chips = [q && `“${q}”`, township, type && typeLabel[type as keyof typeof typeLabel], min && `${t("From")} ${money(Number(min))}`, max && `${t("Up to")} ${money(Number(max))}`].filter(Boolean);
 
   return (
     <Screen title={filtered ? "Search results" : "Explore housing"}>
       <SearchBox value={q} onChange={(v) => set("q", v)} />
       <Toolbar sort={sort} onSort={() => set("sort", nextSort[sort] ?? "")} filtersTo={`/filters?${params}`} />
-      {chips.length > 0 && <div className="chips">{chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>}
+      {chips.length > 0 && <div className="chips active-filters">{chips.map((c) => <span key={c} className="chip">{c}</span>)}<button type="button" className="clear-filters" onClick={() => setParams({})}>{t("Clear filters")} ×</button></div>}
       <Link className="btn soft compare-link" to="/nearby">{t("Near my uni or work")}</Link>
-      <Link className="btn soft compare-link" to="/compare">{t("Compare rooms")}</Link>
+      <div className="browse-utilities"><Link to="/saved">{t("Saved homes")} ♡</Link><Link to="/compare">{t("Compare rooms")} ↗</Link></div>
       <Results listings={results} heading={township ? `${township} rentals` : "Yangon rentals"} />
     </Screen>
   );

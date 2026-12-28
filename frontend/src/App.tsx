@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { listingPath } from "./paths";
+import { Saved } from "./screens/Saved";
 import { MyListings } from "./screens/MyListings";
 import { Welcome, Language } from "./screens/Onboarding";
 import { Explore, Filters, Townships, TownshipListings } from "./screens/Browse";
@@ -27,11 +28,13 @@ function OldListingLink() {
 
 export default function App() {
   const location = useLocation();
+  const transition = useRef<ViewTransition | null>(null);
   // The page on screen. It follows the address inside a view transition, so pages blend into each other.
   const [shown, setShown] = useState(location);
   const { pathname } = shown;
   useLayoutEffect(() => {
     if (location === shown) return;
+    transition.current?.skipTransition();
     const samePage = location.pathname === shown.pathname;
     const show = () => {
       flushSync(() => setShown(location));
@@ -43,7 +46,16 @@ export default function App() {
       if (!samePage) window.scrollTo(0, 0);
     } else {
       document.documentElement.classList.add("vt");
-      document.startViewTransition(show);
+      const next = document.startViewTransition(show);
+      transition.current = next;
+      // A quick second click can skip an in-flight transition. Navigation still succeeds.
+      void next.ready.catch(() => {});
+      void next.finished.catch(() => {}).finally(() => {
+        if (transition.current === next) {
+          transition.current = null;
+          document.documentElement.classList.remove("vt");
+        }
+      });
     }
   }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -61,6 +73,7 @@ export default function App() {
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/language" element={<Language />} />
       <Route path="/" element={<HomePage />} />
+      <Route path="/saved" element={<Saved />} />
       <Route path="/compare" element={<Compare />} />
       <Route path="/roommates" element={<Roommates />} />
       <Route path="/agent-register" element={<BecomeAgent />} />

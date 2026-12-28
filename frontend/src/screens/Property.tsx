@@ -1,3 +1,4 @@
+import { ListingActions } from "../ListingActions";
 import { listingId, listingPath } from "../paths";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -89,6 +90,7 @@ export function Details() {
             <div className="stack">
               <div className="card summary">
                 <h2 className="title">{l.title}</h2>
+                <ListingActions id={l.id} title={l.title} />
                 <p className="price">{money(l.monthlyRent)} / month</p>
                 <p className="muted">{l.township.name} · {t(typeLabel[l.propertyType])}</p>
                 <ListingState status={l.status} note />
