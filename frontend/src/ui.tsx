@@ -68,6 +68,14 @@ export function Screen({ title, back, nav = true, action, children }: {
   const { offline } = useData();
   const { user } = useAuth();
   const { saved } = useExperience();
+  const moreMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (!moreMenu.current?.contains(event.target as Node)) moreMenu.current?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   // A page opened directly has no history to go back to.
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
 
@@ -92,23 +100,26 @@ export function Screen({ title, back, nav = true, action, children }: {
         {tabs.map(({ to, label, icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
-            // Signed-out visitors get the registration links on desktop instead of the browsing tabs.
-            <NavLink key={to} className={!user && to !== "/" && to !== "/saved" ? "tab phone-tab" : to === "/profile" ? "tab phone-tab" : "tab"} to={to} end={to === "/"} aria-label={t(label)}>
+            // Primary browsing stays visible; profile is reached through the account control on desktop.
+            <NavLink key={to} className={`tab${to === "/profile" ? " phone-tab" : ""}${to === "/townships" ? " township-tab" : ""}`} to={to} end={to === "/"} aria-label={t(label)}>
               {icon === "heart" ? <Heart filled={active} /> : <Icon name={active ? `${icon}-on` : icon} />}<span>{t(label)}{to === "/saved" && saved.length > 0 ? ` (${saved.length})` : ""}</span>
             </NavLink>
           );
         })}
-        <NavLink className="tab desktop-link" to="/about"><span>{t("About us")}</span></NavLink>
-        <NavLink className="tab desktop-link" to="/pricing"><span>{t("For landlords")}</span></NavLink>
-        <NavLink className="tab desktop-link" to="/help"><span>{t("Help center")}</span></NavLink>
-        <span className="nav-sep desktop-only" aria-hidden="true" />
-        {!user && (
-          <span className="join desktop-only">
-            <NavLink className="tab desktop-link" to="/agent-register"><span>{t("Agent register")}</span></NavLink>
-            <NavLink className="tab desktop-link" to="/signup"><span>{t("Customer register")}</span></NavLink>
-          </span>
-        )}
-        <span className="desktop-only"><LangSwitch /></span>
+        <details ref={moreMenu} className="nav-more desktop-only" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
+          <summary>{t("More")} <span aria-hidden="true">⌄</span></summary>
+          <div className="nav-dropdown" onClick={event => { const link = (event.target as HTMLElement).closest("a"); if (link) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
+            <NavLink to="/about">{t("About us")}</NavLink>
+            <NavLink to="/townships">{t("Townships")}</NavLink>
+            <NavLink to="/pricing">{t("For landlords")}</NavLink>
+            <NavLink to="/help">{t("Help center")}</NavLink>
+            <NavLink to="/support">{t("Contact Shar Mal")}</NavLink>
+            <NavLink to="/agent-register">{t("Become an agent")}</NavLink>
+          </div>
+        </details>
+        <span className="nav-spacer desktop-only" />
+        {!user && <NavLink className="nav-signup desktop-only" to="/signup">{t("Sign up")}</NavLink>}
+        <span className="nav-language desktop-only"><LangSwitch /></span>
         <Link
           className={`signin desktop-only${user?.profilePhoto ? " has-profile-photo" : ""}`}
           to={user ? "/profile" : "/signin"}

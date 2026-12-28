@@ -10,6 +10,7 @@ export const store = {
 
 // English text is the key. Anything without a Burmese entry stays in English.
 const my: Record<string, string> = {
+  "More": "မီနူး",
   "Copy link": "လင့်ခ် ကူးမည်",
   "home listed": "အိမ်စာရင်းရှိသည်",
   "home found": "အိမ် တွေ့ရှိသည်",
@@ -25,9 +26,9 @@ const my: Record<string, string> = {
   "Removed from saved homes": "သိမ်းထားသော အိမ်များမှ ဖယ်ပြီးပါပြီ။",
   "Updated for this visit. Browser storage is unavailable.": "ယခုအသုံးပြုချိန်အတွက် ပြောင်းလဲပြီးပါပြီ။ Browser တွင် သိမ်းဆည်း၍ မရပါ။",
   "You can save up to 100 homes.": "အိမ် ၁၀၀ အထိ သိမ်းထားနိုင်ပါသည်။",
-  "Your shortlist": "သင်ရွေးထားသော နေရာများ",
-  "Good places are worth keeping.": "ကြိုက်သောအိမ်များကို သိမ်းထားပါ။",
-  "Saved on this device. No account needed.": "ဤစက်တွင် သိမ်းထားမည်။ အကောင့် မလိုပါ။",
+  "Your shortlist": "သင်ရွေးချယ်ထားသော နေရာများ",
+  "Good places are worth keeping.": "နှစ်သက်သောအိမ်များကို သိမ်းထားပါ",
+  "Saved on this device. No account needed.": "ဤစက်ထဲတွင် သိမ်းဆည်းထားမည်။ အကောင့်မလိုပါ။",
   "Compare saved homes": "သိမ်းထားသော အိမ်များကို နှိုင်းယှဉ်မည်",
   "Start your shortlist": "ကြိုက်သောအိမ်များကို စတင်ရွေးပါ",
   "Tap the heart on a home you like. You can find it here whenever you return.": "ကြိုက်သောအိမ်ပေါ်မှ နှလုံးပုံကို နှိပ်ပါ။ ပြန်လာသည့်အခါ ဤနေရာတွင် ကြည့်နိုင်ပါသည်။",
