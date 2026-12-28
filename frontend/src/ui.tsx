@@ -107,7 +107,9 @@ export function Screen({ title, back, nav = true, action, children }: {
           );
         })}
         <details ref={moreMenu} className="nav-more desktop-only" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-          <summary>{t("More")} <span aria-hidden="true">⌄</span></summary>
+          <summary aria-label={t("More")} title={t("More")}>
+            <svg className="nav-menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </summary>
           <div className="nav-dropdown" onClick={event => { const link = (event.target as HTMLElement).closest("a"); if (link) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
             <NavLink to="/about">{t("About us")}</NavLink>
             <NavLink to="/townships">{t("Townships")}</NavLink>

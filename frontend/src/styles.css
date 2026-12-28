@@ -964,3 +964,8 @@ html[lang="my"] .saved-intro .muted { font-size: 14px; line-height: 1.95; }
   .topbar h1 { min-width: 0; white-space: normal; overflow-wrap: break-word; font-size: 16px; line-height: 1.6; padding-inline: 3px; }
   html[lang="my"] .topbar h1 { font-size: 15px; line-height: 1.8; }
 }
+@media (min-width: 768px) {
+  .nav-more summary { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 10px; }
+  .nav-more summary:hover, .nav-more[open] summary { background: var(--brand-soft); color: var(--brand); }
+  .nav-menu-icon { display: block; flex: none; width: 20px; height: 20px; }
+}
