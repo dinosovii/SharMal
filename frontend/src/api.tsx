@@ -11,6 +11,7 @@ export interface Township { id: number; name: string; coverage: Coverage }
 export interface Listing {
   id: number;
   title: string;
+  isSample?: boolean;
   description?: string | null;
   township: Township;
   ward: string;
@@ -36,7 +37,7 @@ const hlaing: Township = { id: 2, name: "Hlaing", coverage: "AVAILABLE" };
 const sample = (
   id: number, title: string, township: Township, propertyType: PropertyType,
   monthlyRent: number, status: Status
-): Listing => ({ id, title, township, propertyType, monthlyRent, status, ward: "Ward 1", facilities: [], photos: [] });
+): Listing => ({ id, title, township, propertyType, monthlyRent, status, isSample: true, ward: "Ward 1", facilities: [], photos: [] });
 
 const sampleTownships = [hlaing, kamayut];
 const sampleListings = [

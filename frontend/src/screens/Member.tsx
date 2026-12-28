@@ -1,11 +1,12 @@
 // The home page.
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useData } from "../api";
+import { useExperience } from "../experience";
 import { useAuth } from "../auth";
 import { useLang } from "../i18n";
 import type { Agent } from "./Agents";
-import { Avatar, Icon, ListingCard, Screen } from "../ui";
+import { Avatar, Icon, ListingCard, Picture, Screen, money } from "../ui";
 
 
 const services = [
@@ -36,12 +37,13 @@ function TrustedAgents() {
   useEffect(() => {
     fetch("/api/agents")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((j) => setAgents(j.data))
+      .then((j) => setAgents(j.data.filter((agent: Agent) => !/\(demo\)|\[demo\]/i.test(agent.name))))
       .catch(() => setAgents([]));
   }, []);
   return (
     <>
-      <h2>{t("Trusted agents")}</h2>
+      <h2>{t("Approved agents")}</h2>
+      {agents === null && <p className="muted" role="status">{t("Loading…")}</p>}
       {agents && !agents.length && <div className="card"><p className="muted">{t("No approved agents yet.")}</p></div>}
       <div className="grid">
         {agents?.map((a) => (
@@ -63,11 +65,25 @@ function TrustedAgents() {
 export function HomePage() {
   const { t } = useLang();
   const { user } = useAuth();
-  const { listings, loading } = useData();
+  const { listings, townships, loading, offline } = useData();
+  const navigate = useNavigate();
+  const { saved } = useExperience();
+  const [search, setSearch] = useState({ township: "", type: "", max: "" });
+  const actual = listings.filter(home => !home.isSample && !home.title.startsWith("[DEMO]") && home.status !== "RENTED");
+  const cover = actual.find(home => home.photos.length > 0);
+  const areas = townships.map(area => {
+    const homes = actual.filter(home => home.township.id === area.id);
+    return { ...area, count: homes.length, from: homes.length ? Math.min(...homes.map(home => home.monthlyRent)) : null };
+  }).filter(area => area.count > 0);
+  function findHomes(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const params = new URLSearchParams(Object.entries(search).filter(([, value]) => value));
+    navigate(`/explore?${params}`);
+  }
   // Listings marked available by the website appear first.
   const popular = listings
     .filter((l) => l.status !== "RENTED")
-    .sort((a, b) => Number(b.status === "AVAILABLE") - Number(a.status === "AVAILABLE"))
+    .sort((a, b) => Number(Boolean(a.isSample)) - Number(Boolean(b.isSample)) || Number(b.status === "AVAILABLE") - Number(a.status === "AVAILABLE"))
     .slice(0, 3);
 
   return (
@@ -77,7 +93,7 @@ export function HomePage() {
 
       <section className="land-hero">
         <div className="land-text">
-          <p className="tagline">{t("New place. Less uncertainty.")}</p>
+          <p className="tagline">{user ? `${t("Welcome back")}, ${user.name.split(" ")[0]}.` : t("A place for your next chapter")}</p>
           <h2>{t("Find your next home in Yangon")}</h2>
           <p className="muted">{t("Browse homes by township, monthly budget, and commute.")}</p>
           <ul className="land-ticks">
@@ -89,8 +105,32 @@ export function HomePage() {
             <Link className="btn outline" to="/nearby">{t("Near my uni or work")}</Link>
           </div>
         </div>
-        <div className="land-art"><img src="/figma/room.webp" alt="" /></div>
+        <div className={`land-art${cover ? " real-home-cover" : ""}`}>
+          {cover ? <Link to={`/app/listing/id${String(cover.id).padStart(3, "0")}`} aria-label={`${t("View home")}: ${cover.title}`}>
+            <Picture src={cover.photos[0].url} alt={cover.title} height={340} />
+            <span className="cover-caption"><strong>{cover.title}</strong><span>{cover.township.name} · {money(cover.monthlyRent)} / {t("month")}</span><span>{t("View home")} ↗</span></span>
+          </Link> : <img src="/figma/room.webp" alt="" />}
+        </div>
       </section>
+
+      <form className="home-search" role="search" aria-label={t("Find your next home")} onSubmit={findHomes}>
+        <label>{t("Township")}<select value={search.township} onChange={e => setSearch({ ...search, township: e.target.value })}>
+          <option value="">{t("Any township")}</option>{townships.map(area => <option key={area.id}>{area.name}</option>)}
+        </select></label>
+        <label>{t("Home type")}<select value={search.type} onChange={e => setSearch({ ...search, type: e.target.value })}>
+          <option value="">{t("Any home type")}</option><option value="ROOM">{t("Room")}</option><option value="APARTMENT">{t("Apartment")}</option><option value="HOUSE">{t("House")}</option>
+        </select></label>
+        <label>{t("Monthly budget")}<select value={search.max} onChange={e => setSearch({ ...search, max: e.target.value })}>
+          <option value="">{t("Any budget")}</option>{[150000,250000,500000,1000000].map(value => <option key={value} value={value}>{t("Up to")} {money(value)}</option>)}
+        </select></label>
+        <button className="btn" type="submit"><Icon name="search" size={20} />{t("Search homes")}</button>
+      </form>
+      <div className="browse-shortcuts"><span>{t("Start with")}</span>
+        <Link to="/explore?type=ROOM&max=200000">{t("Rooms under 200,000")}</Link>
+        <Link to="/explore?type=APARTMENT">{t("Apartments")}</Link>
+        <Link to="/nearby">{t("Near campus or work")}</Link>
+      </div>
+      {!loading && !offline && actual.length > 0 && <p className="live-inventory"><span className="inventory-dot" aria-hidden="true" />{actual.length} {t(actual.length === 1 ? "home listed" : "homes listed")} · {t("Rent from")} {money(Math.min(...actual.map(home => home.monthlyRent)))} / {t("month")}</p>}
 
       <nav className="services" aria-label="Main services">
         {services.map((s) => (
@@ -109,20 +149,25 @@ export function HomePage() {
       </aside>
 
       <div className="section-head">
-        <h2>{t("Popular houses")}</h2>
-        <p className="muted">{t("Public listings to explore.")}</p>
+        <h2>{t("Homes to explore")}</h2>
+        <p className="muted">{t("See the rent, deposit and details before you decide.")}</p>
       </div>
-      {loading && !popular.length && <p className="muted center" role="status">{t("Loading…")}</p>}
+      {loading && !popular.length && <div className="grid loading-homes" role="status" aria-label={t("Loading homes")}>
+        {[0,1,2].map(index => <div key={index} className="card loading-home" aria-hidden="true"><span /><i /><i /></div>)}
+      </div>}
       <div className="grid">{popular.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
 
-      <section className="next-step">
-        <h2>{t("Ready to take the next step?")}</h2>
-        <p>{t("Find your new home or compare your favourites.")}</p>
-        <div className="next-actions">
-          <Link className="btn" to="/explore">{t("Find a home")}</Link>
-          <Link className="btn ghost" to="/compare">{t("Compare rooms")}</Link>
-        </div>
+      <section className="shortlist-banner">
+        <div><p className="eyebrow">{t("A little less starting over")}</p><h2>{t("Keep the places you like.")}</h2><p className="muted">{t("Save homes as you browse, then compare your favourites in one place.")}</p></div>
+        <Link className="btn" to="/saved">{t("Saved homes")}{saved.length ? ` (${saved.length})` : ""} <span aria-hidden="true">→</span></Link>
       </section>
+      {areas.length > 0 && !offline && <section className="area-discovery">
+        <div className="section-head"><h2>{t("Find your neighbourhood")}</h2><p className="muted">{t("Current listings, grouped by township.")}</p></div>
+        <div className="area-grid">{areas.map(area => <Link key={area.id} className="area-tile" to={`/explore?township=${encodeURIComponent(area.name)}`}>
+          <Icon name="pin" /><h3>{area.name}</h3><p>{area.count} {t(area.count === 1 ? "home listed" : "homes listed")}</p><strong>{t("From")} {money(area.from!)} / {t("month")}</strong><span aria-hidden="true">↗</span>
+        </Link>)}</div>
+      </section>}
+
 
       <div className="section-head">
         <h2>{t("How Shar Mal Works")}</h2>

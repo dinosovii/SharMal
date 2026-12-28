@@ -1,3 +1,4 @@
+import { SaveHome, Heart, useExperience } from "./experience";
 import { useState } from "react";
 import { listingPath } from "./paths";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -19,6 +20,7 @@ const tabs = [
   { to: "/", label: "Home", icon: "nav-home" },
   { to: "/explore", label: "Explore", icon: "nav-explore" },
   { to: "/townships", label: "Townships", icon: "nav-townships" },
+  { to: "/saved", label: "Saved", icon: "heart" },
   { to: "/profile", label: "Profile", icon: "nav-profile" },
 ];
 
@@ -33,7 +35,7 @@ export function LangSwitch() {
 }
 
 const footerLinks: [string, [string, string][]][] = [
-  ["Explore", [["/explore", "Find a home"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"], ["/nearby", "Near my uni or work"]]],
+  ["Explore", [["/explore", "Find a home"], ["/saved", "Saved homes"], ["/compare", "Compare rooms"], ["/roommates", "Find a roommate"], ["/townships", "Townships"], ["/nearby", "Near my uni or work"]]],
   ["For agents", [["/agent-register", "Become an agent"], ["/pricing", "Prices for landlords"]]],
   ["Support", [["/help", "Help center"], ["/about", "About us"], ["/support", "Contact Shar Mal"], ["/privacy", "Privacy policy"]]],
 ];
@@ -65,6 +67,15 @@ export function Screen({ title, back, nav = true, action, children }: {
   const { t } = useLang();
   const { offline } = useData();
   const { user } = useAuth();
+  const { saved } = useExperience();
+  const moreMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (!moreMenu.current?.contains(event.target as Node)) moreMenu.current?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   // A page opened directly has no history to go back to.
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
 
@@ -89,23 +100,26 @@ export function Screen({ title, back, nav = true, action, children }: {
         {tabs.map(({ to, label, icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
-            // Signed-out visitors get the registration links on desktop instead of the browsing tabs.
-            <NavLink key={to} className={!user && to !== "/" ? "tab phone-tab" : to === "/profile" ? "tab phone-tab" : "tab"} to={to} end={to === "/"} aria-label={t(label)}>
-              <Icon name={active ? `${icon}-on` : icon} /><span>{t(label)}</span>
+            // Primary browsing stays visible; profile is reached through the account control on desktop.
+            <NavLink key={to} className={`tab${to === "/profile" ? " phone-tab" : ""}${to === "/townships" ? " township-tab" : ""}`} to={to} end={to === "/"} aria-label={t(label)}>
+              {icon === "heart" ? <Heart filled={active} /> : <Icon name={active ? `${icon}-on` : icon} />}<span>{t(label)}{to === "/saved" && saved.length > 0 ? ` (${saved.length})` : ""}</span>
             </NavLink>
           );
         })}
-        <NavLink className="tab desktop-link" to="/about"><span>{t("About us")}</span></NavLink>
-        <NavLink className="tab desktop-link" to="/pricing"><span>{t("For landlords")}</span></NavLink>
-        <NavLink className="tab desktop-link" to="/help"><span>{t("Help center")}</span></NavLink>
-        <span className="nav-sep desktop-only" aria-hidden="true" />
-        {!user && (
-          <span className="join desktop-only">
-            <NavLink className="tab desktop-link" to="/agent-register"><span>{t("Agent register")}</span></NavLink>
-            <NavLink className="tab desktop-link" to="/signup"><span>{t("Customer register")}</span></NavLink>
-          </span>
-        )}
-        <span className="desktop-only"><LangSwitch /></span>
+        <details ref={moreMenu} className="nav-more desktop-only" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
+          <summary>{t("More")} <span aria-hidden="true">⌄</span></summary>
+          <div className="nav-dropdown" onClick={event => { const link = (event.target as HTMLElement).closest("a"); if (link) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
+            <NavLink to="/about">{t("About us")}</NavLink>
+            <NavLink to="/townships">{t("Townships")}</NavLink>
+            <NavLink to="/pricing">{t("For landlords")}</NavLink>
+            <NavLink to="/help">{t("Help center")}</NavLink>
+            <NavLink to="/support">{t("Contact Shar Mal")}</NavLink>
+            <NavLink to="/agent-register">{t("Become an agent")}</NavLink>
+          </div>
+        </details>
+        <span className="nav-spacer desktop-only" />
+        {!user && <NavLink className="nav-signup desktop-only" to="/signup">{t("Sign up")}</NavLink>}
+        <span className="nav-language desktop-only"><LangSwitch /></span>
         <Link
           className={`signin desktop-only${user?.profilePhoto ? " has-profile-photo" : ""}`}
           to={user ? "/profile" : "/signin"}
@@ -175,19 +189,23 @@ export function Picture({ src, alt = "", height, offset = -93 }: {
 
 export function ListingCard({ listing, compact }: { listing: Listing; compact?: boolean }) {
   const { t } = useLang();
+  const details = [listing.bedrooms != null && `${listing.bedrooms} ${t("bedrooms")}`, ...listing.facilities.slice(0, 2)].filter(Boolean);
   return (
-    <Link to={listingPath(listing.id)} className="card listing">
-      <Picture src={listing.photos[0]?.url} alt={listing.title} height={compact ? 50 : 106} />
-      <div className="listing-head">
+    <article className="card listing">
+      <SaveHome id={listing.id} title={listing.title} compact />
+      <Link className="listing-main" to={listingPath(listing.id)}>
+        <Picture src={listing.photos[0]?.url} alt={listing.title} height={compact ? 50 : 106} />
+        {(listing.isSample || listing.title.startsWith("[DEMO]")) && <span className="sample-label">{t("Sample listing")}</span>}
+        <p className="listing-location">{listing.township.name} · {t(typeLabel[listing.propertyType])}</p>
         <h3>{listing.title}</h3>
-        <strong>{money(listing.monthlyRent)}</strong>
-      </div>
-      <p className="muted">{listing.township.name} · {t("per month")}</p>
-      <div className="listing-foot">
-        <ListingState status={listing.status} checked={listing.lastCheckedAt} />
-        <span className="btn view">{t("View")}</span>
-      </div>
-    </Link>
+        <p className="listing-price"><strong>{money(listing.monthlyRent)}</strong><span> / {t("month")}</span></p>
+        {details.length > 0 && <p className="listing-facts">{details.join(" · ")}</p>}
+        <div className="listing-foot">
+          <ListingState status={listing.status} checked={listing.lastCheckedAt} />
+          <span className="listing-view">{t("View home")} <span aria-hidden="true">↗</span></span>
+        </div>
+      </Link>
+    </article>
   );
 }
 

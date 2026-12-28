@@ -13,11 +13,12 @@ A bilingual rental website for finding homes and roommates in Yangon, comparing 
 | Area | What it does |
 | --- | --- |
 | Rentals | Browse and filter by township, ward, type, rent and availability; view individual listings, photos, estimated move-in costs and contact details. |
+| Saved homes | Save a shortlist on this device, compare up to three saved homes and share listing links. No account is required; saves do not sync between devices. |
 | Compare and commute | Compare rentals, explore townships, find nearby places and open bus-stop/map views. Maps use Leaflet, MapLibre and OpenFreeMap/OpenStreetMap data. |
 | Accounts | Email/password registration, sign-in, Google sign-in/linking, profile photos and password recovery when the required providers are configured. |
 | Agents | Apply for an agent profile; admins review applications and sensitive profile edits. Approved agents can post rentals with compressed JPEG photos and manage their rentals. |
 | Roommates | Signed-in users can browse profiles, filter matches, post a request and delete their own post. Phone visibility follows the post's consent settings. |
-| Support | Labelled demo contacts and a support ticket form. Successful saves show a ticket number and “Ticket submitted / ပို့ပြီးပါပြီ”. Repeated submissions with the same request ID return the same receipt. Admins can review saved tickets. |
+| Support | A working support ticket form with clear expectations about replies. Successful saves show a ticket number and “Ticket submitted / ပို့ပြီးပါပြီ”. Repeated submissions with the same request ID return the same receipt. Admins can review saved tickets. |
 | Admin | Account/activity overview, agent approval, listing management, listing reports, soft deletion/restoration and support tickets. Requires the `ADMIN` role. |
 | Assistant | A floating, draggable chat with independently scrolling messages and a fixed composer. The current GitHub implementation uses a backend Gemini integration. |
 | Language and forms | English/Burmese labels, keyboard-aware mobile chat, appropriate email/phone/numeric inputs, disabled sending states, error feedback and submission receipts. Translation coverage varies by screen. |
@@ -146,7 +147,7 @@ For Google, register the production origin and local origins (`http://127.0.0.1:
 
 ## Support contacts
 
-The support contact details are labelled demo placeholders and are not monitored. Tickets are saved for admin review; automated replies and a ticket conversation/inbox are not implemented.
+The support page directs users to the working ticket form rather than placeholder email or phone details. Tickets are saved for admin review; automated replies and a ticket conversation/inbox are not implemented.
 
 ## API reference
 
