@@ -101,15 +101,13 @@ export function Screen({ title, back, nav = true, action, children }: {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
             // Primary browsing stays visible; profile is reached through the account control on desktop.
-            <NavLink key={to} className={`tab${to === "/profile" ? " phone-tab" : ""}${to === "/townships" ? " township-tab" : ""}`} to={to} end={to === "/"} aria-label={t(label)}>
-              {icon === "heart" ? <Heart filled={active} /> : <Icon name={active ? `${icon}-on` : icon} />}<span>{t(label)}{to === "/saved" && saved.length > 0 ? ` (${saved.length})` : ""}</span>
+            <NavLink key={to} className={`tab${to === "/profile" ? " phone-tab" : ""}${to === "/townships" ? " township-tab" : ""}${to === "/saved" ? " saved-tab" : ""}`} to={to} end={to === "/"} aria-label={t(label)}>
+              {icon === "heart" ? <i className="nav-heart-wrap" aria-hidden="true"><Heart filled={active} /></i> : <Icon name={active ? `${icon}-on` : icon} />}<span>{t(label)}{to === "/saved" && saved.length > 0 ? ` (${saved.length})` : ""}</span>
             </NavLink>
           );
         })}
         <details ref={moreMenu} className="nav-more desktop-only" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-          <summary aria-label={t("More")} title={t("More")}>
-            <svg className="nav-menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-          </summary>
+          <summary>{t("More")} <span aria-hidden="true">⌄</span></summary>
           <div className="nav-dropdown" onClick={event => { const link = (event.target as HTMLElement).closest("a"); if (link) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
             <NavLink to="/about">{t("About us")}</NavLink>
             <NavLink to="/townships">{t("Townships")}</NavLink>
